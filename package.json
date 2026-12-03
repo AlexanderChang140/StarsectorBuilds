@@ -1,7 +1,7 @@
 {
     "type": "module",
     "scripts": {
-        "lint": "npm run lint --workspace=frontend",
+        "lint": "npm run lint --workspace=backend --workspace=frontend",
         "typecheck": "npx tsc --build --noEmit",
         "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
         "dev:backend": "npm run dev --prefix backend",
