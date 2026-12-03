@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS builds
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (ship_id, ship_instance_id, ship_version_id) 
         REFERENCES ship_versions(ship_id, ship_instance_id, id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS build_mod_versions(
@@ -23,8 +24,12 @@ CREATE TABLE IF NOT EXISTS build_mod_versions(
     mod_id integer NOT NULL,
     PRIMARY KEY (build_id, mod_id),
     UNIQUE (build_id, mod_version_id),
-    FOREIGN KEY (build_id) REFERENCES builds(id) ON DELETE CASCADE,
-    FOREIGN KEY (mod_version_id, mod_id) REFERENCES mod_versions(id, mod_id)
+    FOREIGN KEY (build_id) 
+        REFERENCES builds(id) 
+        ON DELETE CASCADE,
+    FOREIGN KEY (mod_version_id, mod_id) 
+        REFERENCES mod_versions(id, mod_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS build_stats
@@ -53,17 +58,20 @@ CREATE TABLE IF NOT EXISTS build_weapons
 
     -- Bind ship_instance_id to build_id
     FOREIGN KEY (ship_instance_id, build_id)
-        REFERENCES builds(ship_instance_id, id),
+        REFERENCES builds(ship_instance_id, id)
+        ON DELETE CASCADE,
 
     -- Bind ship_weapon_slot_id to ship_instance_id
     -- Is the slot part of the ship?
     FOREIGN KEY (ship_weapon_slot_id, ship_instance_id)
-        REFERENCES ship_weapon_slots(id, ship_instance_id),
+        REFERENCES ship_weapon_slots(id, ship_instance_id)
+        ON DELETE CASCADE,
 
     -- Bind weapon_version_id to mod_version_id
     -- Is the weapon from one of the build's mods?
     FOREIGN KEY (weapon_version_id, mod_version_id) 
         REFERENCES weapon_versions(id, mod_version_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS build_hullmods
@@ -84,6 +92,7 @@ CREATE TABLE IF NOT EXISTS build_hullmods
     -- Is the hullmod from one of the build's mods?
     FOREIGN KEY (hullmod_version_id, mod_version_id)
         REFERENCES hullmod_versions(id, mod_version_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS build_wings
@@ -103,17 +112,20 @@ CREATE TABLE IF NOT EXISTS build_wings
 
     -- Bind ship_instance_id to build_id 
     FOREIGN KEY (ship_instance_id, build_id)
-        REFERENCES builds(ship_instance_id, id),
+        REFERENCES builds(ship_instance_id, id)
+        ON DELETE CASCADE,
 
     -- Bind ship_weapon_slot_id to ship_instance_id
     -- Is the slot part of the ship?
     FOREIGN KEY (ship_weapon_slot_id, ship_instance_id)
-        REFERENCES ship_weapon_slots(id, ship_instance_id),
+        REFERENCES ship_weapon_slots(id, ship_instance_id)
+        ON DELETE CASCADE,
 
     -- Bind wing_version_id to mod_version_id
     -- Is the wing from one of the build's mods?
     FOREIGN KEY (wing_version_id, mod_version_id)
         REFERENCES wing_versions(id, mod_version_id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS build_comments
@@ -125,5 +137,7 @@ CREATE TABLE IF NOT EXISTS build_comments
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (build_id) REFERENCES builds(id) ON DELETE CASCADE
+    FOREIGN KEY (build_id) 
+        REFERENCES builds(id) 
+        ON DELETE CASCADE
 );

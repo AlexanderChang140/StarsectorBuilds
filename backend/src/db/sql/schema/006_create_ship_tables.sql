@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS ship_specs
     FOREIGN KEY (ship_instance_id) REFERENCES ship_instances(id) ON DELETE CASCADE,
     FOREIGN KEY (ship_size_id) REFERENCES ship_sizes(id),
     FOREIGN KEY (shield_type_id) REFERENCES shield_types(id),
-    FOREIGN KEY (ship_system_id) REFERENCES ship_systems(id)
+    FOREIGN KEY (ship_system_id) REFERENCES ship_systems(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS ship_stats
