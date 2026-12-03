@@ -54,7 +54,7 @@ export async function parseDescriptions(
                         text2: convertString(record.text2),
                     };
                     break;
-                case 'SYSTEM':
+                case 'SHIP_SYSTEM':
                     preparedShipSystemDescs[record.id] = {
                         text1: convertString(record.text1),
                         text2: convertString(record.text2),
@@ -69,6 +69,7 @@ export async function parseDescriptions(
                     break;
             }
         }
+        console.log('Descs:',preparedShipSystemDescs)
         return {
             preparedWeaponDescs,
             preparedShipSystemDescs,

@@ -116,6 +116,7 @@ export async function importShips(
                 ? (
                       await getShipSystemId({
                           filter: createKeyedFilter('code', shipSystemCode),
+                          client,
                       })
                   )?.id
                 : null;

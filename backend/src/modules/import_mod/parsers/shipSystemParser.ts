@@ -70,7 +70,7 @@ export async function parseShipSystems(
             preparedImages,
         };
     } catch (err) {
-        throw new Error(`Failed to parse hullmods`, { cause: err });
+        throw new Error(`Failed to parse ship systems`, { cause: err });
     }
 }
 
