@@ -8,7 +8,7 @@
         "dev:frontend": "npm run dev --prefix frontend",
         "db:setup": "npm run db:setup --workspace=backend",
         "db:gen": "npm run db:gen --workspace=backend",
-        "db:reset": "npm run db:cleanup --workspace=backend",
+        "db:cleanup": "npm run db:cleanup --workspace=backend",
         "import:mod": "npm run import:mod --workspace=backend"
     },
     "devDependencies": {
