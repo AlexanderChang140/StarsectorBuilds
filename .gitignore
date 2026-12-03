@@ -5,3 +5,5 @@ output.txt
 test.temp.ts
 .vs
 .vscode
+dist
+*.tsbuildinfo

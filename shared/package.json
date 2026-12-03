@@ -1,7 +1,9 @@
 {
     "name": "@starsector-builds/shared",
     "private": true,
-    "scripts": {},
+    "scripts": {
+        "build": "tsc"
+    },
     "type": "module",
     "exports": {
         ".": {
