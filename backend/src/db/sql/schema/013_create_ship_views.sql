@@ -22,7 +22,7 @@ ship_built_in_hullmods AS (
 ship_built_in_weapons AS (
     SELECT
         sv.id AS ship_version_id,
-        COALESCE(array_agg(ARRAY[sws.id, bi.weapon_id]) FILTER (WHERE sws.id IS NOT NULL AND bi.bi.weapon_id IS NOT NULL), '{}') AS built_in_weapons
+        COALESCE(array_agg(ARRAY[sws.id, bi.weapon_id]) FILTER (WHERE sws.id IS NOT NULL AND bi.weapon_id IS NOT NULL), '{}') AS built_in_weapons
     FROM ship_versions sv
     LEFT JOIN built_in_weapons bi ON sv.ship_instance_id = bi.ship_instance_id
     LEFT JOIN ship_weapon_slots sws ON bi.ship_instance_id = sws.ship_instance_id AND bi.slot_code = sws.code
