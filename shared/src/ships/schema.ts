@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import { z } from 'zod';
 import {
     id,
     idPairs,
@@ -6,8 +6,8 @@ import {
     numeric,
     numericOrNull,
     stringOrNull,
-} from '../zod.js';
-import { keysOf } from '../utils.js';
+} from '../zod.ts';
+import { keysOf } from '../utils.ts';
 
 export const ShipVersionFullSchema = z.object({
     mod_id: id,
@@ -70,9 +70,9 @@ export const ShipVersionFullSchema = z.object({
 
     ship_system: stringOrNull,
     ship_system_id: id.nullable(),
-    built_in_hullmods: idPairs,
     built_in_weapons: idPairs,
     built_in_wings: idPairs,
+    built_in_hullmods: z.array(id),
 });
 
 export type ShipVersionFull = z.infer<typeof ShipVersionFullSchema>;

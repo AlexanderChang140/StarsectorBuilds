@@ -1,6 +1,6 @@
 import * as z from 'zod';
-import { id, numberOrNull, stringOrNull } from '../zod.js';
-import { keysOf } from '../utils.js';
+import { id, numberOrNull, stringOrNull } from '../zod.ts';
+import { keysOf } from '../utils.ts';
 
 export const WingVersionFullSchema = z.object({
     base_value: numberOrNull,
@@ -43,4 +43,6 @@ export const WingVersionFullSchema = z.object({
 
 export type WingVersionFull = z.infer<typeof WingVersionFullSchema>;
 
-export const WING_KEYS = keysOf(WingVersionFullSchema.shape);
+export const WING_VERSION_FULL_KEYS = keysOf(
+    WingVersionFullSchema.shape,
+) satisfies readonly (keyof WingVersionFull)[];

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { stringOrNull, numberOrNull, id, numericOrNull } from '../zod.js';
+import { stringOrNull, numberOrNull, id, numericOrNull } from '../zod.ts';
 
 export const WeaponVersionFullSchema = z.object({
     accuracy_str: stringOrNull,

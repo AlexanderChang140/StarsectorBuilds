@@ -1,6 +1,6 @@
-import * as z from 'zod';
-import { id, numberOrNull, stringOrNull } from '../zod.js';
-import { keysOf } from '../utils.js';
+import { z } from 'zod';
+import { id, numberOrNull, stringOrNull } from '../zod.ts';
+import { keysOf } from '../utils.ts';
 
 export const HullmodVersionFullSchema = z.object({
     mod_id: id,

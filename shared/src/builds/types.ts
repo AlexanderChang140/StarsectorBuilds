@@ -5,8 +5,8 @@ import {
     idPairs,
     requiredString,
     stringOrNull,
-} from '../zod.js';
-import { keysOf } from '../utils.js';
+} from '../zod.ts';
+import { keysOf } from '../utils.ts';
 
 export type BuildStats = z.infer<typeof BuildStatsSchema>;
 
