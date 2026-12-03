@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import type { PoolClient } from 'pg';
 
 import { pool } from '../client.ts';
@@ -10,7 +12,7 @@ export async function startTransaction<T>(
 
     try {
         await client.query('BEGIN');
-        const result = await f(client);
+        const result = await runWithTransactionClient(client, () => f(client));
         await client.query('COMMIT');
         return result;
     } catch (err) {
@@ -21,4 +23,17 @@ export async function startTransaction<T>(
     } finally {
         client.release();
     }
+}
+
+const txStorage = new AsyncLocalStorage<PoolClient>();
+
+export function runWithTransactionClient<T>(
+    client: PoolClient,
+    fn: () => T,
+): T {
+    return txStorage.run(client, fn);
+}
+
+export function getActiveTransactionClient(): PoolClient | undefined {
+    return txStorage.getStore();
 }

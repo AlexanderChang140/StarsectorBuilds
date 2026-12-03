@@ -8,6 +8,8 @@ import {
     type Filter,
     type FilterableKeys,
 } from './filter.ts';
+import { getActiveTransactionClient } from './transaction.ts';
+import { logger } from '../../utils/logger.ts';
 import { InvalidSelectionError } from '../error.ts';
 import { createFromClause } from '../fragments/from.ts';
 import { createLimitClause } from '../fragments/limit.ts';
@@ -69,7 +71,14 @@ export async function select<
         ${offsetClause};
     `;
 
-    const executor = options?.client ? options.client : pool;
+    const activeTxClient = getActiveTransactionClient();
+    if (!options?.client && activeTxClient) {
+        logger.warn(
+            'Query executed on pool inside an active transaction without an explicit client; pass { client } to avoid isolation/lock issues.',
+        );
+    }
+
+    const executor = options?.client ?? pool;
     const result = await executor.query(query, params);
     return result.rows;
 }
