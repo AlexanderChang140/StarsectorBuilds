@@ -137,11 +137,9 @@ export default function WeaponSlots({
                                             width: `${slotRadius * 2}px`,
                                             height: `${slotRadius * 2}px`,
                                         }}
-                                        role={
-                                            isInteractable
-                                                ? 'button'
-                                                : undefined
-                                        }
+                                        role="button"
+                                        tabIndex={isInteractable ? 0 : -1}
+                                        aria-disabled={!isInteractable}
                                     >
                                         <WeaponSlotOutline
                                             refs={slotRefs.current}

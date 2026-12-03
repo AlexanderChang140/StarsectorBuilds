@@ -1,8 +1,12 @@
 import type { Projection } from '@starsector-builds/shared/types';
 import type { WingVersionFull } from '@starsector-builds/shared/wings/schema';
 
-import { RowSpace, StatRow } from './Info';
-import styles from './Info.module.css';
+import styles from './TooltipInfo.module.css';
+import {
+    RowSpace,
+    SectionHeader,
+    StatRow,
+} from '../../../../components/Info/Info';
 import type { WING_KEYS } from '../../constants/keys';
 
 interface WeaponInfoProps {
@@ -10,7 +14,7 @@ interface WeaponInfoProps {
 }
 
 export default function WingInfo({ wing }: WeaponInfoProps) {
-    console.log(wing)
+    console.log(wing);
     return (
         <article className={styles.info}>
             <section className={styles.description}>
@@ -29,7 +33,10 @@ export default function WingInfo({ wing }: WeaponInfoProps) {
                 </p>
             </section>
             <section>
-                <h4 className={styles.sectionHeader}>Technical data</h4>
+                <SectionHeader
+                    title="Technical data"
+                    className={styles.sectionHeader}
+                />
                 <dl className={styles.data}>
                     <StatRow label={'Primary role'} value={wing.role_desc} />
                     <StatRow label={'Ordnance points'} value={wing.op_cost} />
@@ -50,10 +57,7 @@ export default function WingInfo({ wing }: WeaponInfoProps) {
                         label={'Base replacement time (seconds)'}
                         value={wing.refit_time}
                     />
-                    <StatRow
-                        label={'Hull integrity'}
-                        value={wing.hitpoints}
-                    />
+                    <StatRow label={'Hull integrity'} value={wing.hitpoints} />
                     <StatRow label={'Armor rating'} value={wing.armor_rating} />
                     <StatRow label={'Top speed'} value={wing.max_speed} />
                 </dl>

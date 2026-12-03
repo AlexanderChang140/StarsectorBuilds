@@ -15,14 +15,16 @@ export default function Layout() {
                 <div className={navbarStyles.container}>
                     <div className={navbarStyles.items}>
                         <div className={navbarStyles.start}>
-                            <h2>StarSectorBuilds</h2>
+                            <Link to="/home" className={layoutStyles.title}>
+                                StarSectorBuilds
+                            </Link>
                             <Link to="/ships">Ships</Link>
                             <Link to="/weapons">Weapons</Link>
                             <Link to="/hullmods">Hullmods</Link>
                         </div>
                         <div id="middle"></div>
                         <div className={navbarStyles.end}>
-                            {!user && <Link to="/auth">Login</Link>}{' '}
+                            {!user && <Link to="/auth">Login</Link>}
                             {user && (
                                 <>
                                     <span>{username}</span>
@@ -35,7 +37,7 @@ export default function Layout() {
                     </div>
                 </div>
             </nav>
-            <main>
+            <main className={layoutStyles.background}>
                 <Outlet />
             </main>
             <footer>Footer</footer>

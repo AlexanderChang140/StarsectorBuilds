@@ -12,6 +12,12 @@ import { WingSlots } from './misc/WingSlots';
 import { DisplayHullmods } from './overview/DisplayHullmods';
 import { ShipInfo } from './overview/ShipStats';
 import styles from './ShipBuilder.module.css';
+import {
+    calculateWeaponFluxUpkeep,
+    getCapacity,
+    getDissipation,
+    getMaxFluxItems,
+} from '../../ships/utils/flux';
 import { useShipHullmods } from '../hooks/data/useShipHullmods';
 import { useShipSlots } from '../hooks/data/useShipSlots';
 import { useShipWeapons } from '../hooks/data/useShipWeapons';
@@ -19,12 +25,6 @@ import { useShipWings } from '../hooks/data/useShipWings';
 import { useBuildState } from '../hooks/useBuildState';
 import { useCreateBuild } from '../hooks/useCreateBuild';
 import type { ActiveSlot, ShipData } from '../types';
-import {
-    calculateWeaponFluxUpkeep,
-    getCapacity,
-    getDissipation,
-    getMaxFluxItems,
-} from '../utils/flux';
 import { calculateOp } from '../utils/op';
 import { isBuiltin, isLaunchBay } from '../utils/slot';
 

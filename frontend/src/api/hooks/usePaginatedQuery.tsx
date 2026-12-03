@@ -7,15 +7,17 @@ import type { ApiEndpoint, ControlParams } from '../types';
 
 interface UsePaginatedQueryProps {
     endpoint: ApiEndpoint;
-    resourceKey: string;
     params: Partial<ControlParams>;
+    resourceKey: string;
+    scope?: string;
     isEnabled?: boolean;
 }
 
 export function usePaginatedQuery<T>({
     endpoint,
-    resourceKey,
     params,
+    resourceKey,
+    scope = 'paginated',
     isEnabled = true,
 }: UsePaginatedQueryProps) {
     const request = buildApiRequest({
@@ -24,7 +26,7 @@ export function usePaginatedQuery<T>({
     });
     const key = normalizeQueryParams(params) ?? null;
     const query = useQuery({
-        queryKey: [resourceKey, key],
+        queryKey: [resourceKey, scope, key],
         queryFn: () => fetchSafe<PaginatedResponse<T>>(request),
         enabled: isEnabled,
     });

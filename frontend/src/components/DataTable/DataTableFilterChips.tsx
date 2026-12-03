@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { SetURLSearchParams } from 'react-router';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import type { Item } from '@/types/component';
 import { typedEntries } from '@/utils/object';
@@ -21,9 +21,16 @@ interface DataTableFilterChipsProps<
 > {
     category: CategoryConfig<TCategory, TCategoryKeys>;
     chips: ChipConfig<TChip, TChipKeys>;
-    searchParams: URLSearchParams;
-    setSearchParams: SetURLSearchParams;
 }
+
+const COMBO_BOX_OPTIONS = {
+    button: {
+        label: 'Mods',
+        isLabelVisible: true,
+        text: 'Select a mod',
+    },
+    comboBox: { defaultFilter: () => true },
+} as const;
 
 export default function DataTableFilterChips<
     TCategory,
@@ -33,10 +40,10 @@ export default function DataTableFilterChips<
 >({
     category,
     chips,
-    searchParams,
-    setSearchParams,
 }: DataTableFilterChipsProps<TCategory, TCategoryKeys, TChip, TChipKeys>) {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [categoryInput, setCategoryInput] = useState('');
+
     const {
         chipStates,
         addChipState,
@@ -45,56 +52,65 @@ export default function DataTableFilterChips<
         hydrateChipStates,
     } = useChipStates();
 
-    useURLChips<TCategory, TCategoryKeys, TChip, TChipKeys>({
+    const chipParamKey = String(chips.valueKey);
+
+    const syncChipValuesToURL = (nextStates: typeof chipStates) => {
+        setSearchParams((prevParams) => {
+            const params = new URLSearchParams(prevParams);
+            params.delete(chipParamKey);
+            for (const [, { selected }] of typedEntries(nextStates)) {
+                if (selected) {
+                    params.append(chipParamKey, selected.value);
+                }
+            }
+            return params;
+        });
+    };
+
+    useURLChips({
         onURLChipsChange: hydrateChipStates,
         category,
         chips,
         searchParams,
     });
 
-    const { categoryFilters, chipFilters } = useFilterChipsData<
-        TCategory,
-        TCategoryKeys,
-        TChip,
-        TChipKeys
-    >({
+    const { categoryFilters, chipFilters } = useFilterChipsData({
         chipStates,
         categoryInput,
         category,
         chips,
     });
 
-    useEffect(() => {
-        setSearchParams((prevParams) => {
-            const params = new URLSearchParams(prevParams);
-            params.delete(String(chips.valueKey));
-            typedEntries(chipStates).forEach(([, { selected }]) => {
-                if (selected) {
-                    params.append(String(chips.valueKey), selected.value);
-                }
-            });
-            return params;
+    const handleCategorySelect = (categoryValue: string) => {
+        const nextCategory = categoryFilters.find(
+            (filter) => filter.value === categoryValue,
+        );
+        if (!nextCategory) return;
+
+        addChipState({
+            value: categoryValue,
+            label: nextCategory.label,
         });
-    }, [chipStates, chips.valueKey, setSearchParams]);
+    };
+
+    const handleChipSelectedChange: typeof updateChipState = (...args) => {
+        updateChipState(...args);
+    };
 
     const chipList = typedEntries(chipStates).map(
-        ([categoryValue, { categoryLabel, selected }]) => {
-            const chipItems =
-                (chipFilters[categoryValue] as Item[] | undefined) ?? [];
-            return (
-                <LabeledSelectChip
-                    key={categoryValue}
-                    categoryItem={{
-                        value: categoryValue,
-                        label: categoryLabel,
-                    }}
-                    items={chipItems}
-                    selected={selected}
-                    onSelectedChange={updateChipState}
-                    onRemoveChip={removeChipState}
-                />
-            );
-        },
+        ([categoryValue, { categoryLabel, selected }]) => (
+            <LabeledSelectChip
+                key={categoryValue}
+                categoryItem={{
+                    value: categoryValue,
+                    label: categoryLabel,
+                }}
+                items={(chipFilters[categoryValue] as Item[] | undefined) ?? []}
+                selected={selected}
+                onSelectedChange={handleChipSelectedChange}
+                onRemoveChip={removeChipState}
+            />
+        ),
     );
 
     return (
@@ -102,26 +118,8 @@ export default function DataTableFilterChips<
             commands={categoryFilters}
             input={categoryInput}
             onInputChange={setCategoryInput}
-            onSelect={(categoryValue) => {
-                const nextCategory = categoryFilters.find(
-                    (categoryFilter) => categoryFilter.value === categoryValue,
-                );
-
-                if (nextCategory === undefined) return;
-
-                addChipState({
-                    value: categoryValue,
-                    label: nextCategory.label,
-                });
-            }}
-            options={{
-                button: {
-                    label: 'Mods',
-                    isLabelVisible: true,
-                    text: 'Select a mod',
-                },
-                comboBox: { defaultFilter: () => true },
-            }}
+            onSelect={handleCategorySelect}
+            options={COMBO_BOX_OPTIONS}
         >
             {chipList}
         </CommandComboBox>

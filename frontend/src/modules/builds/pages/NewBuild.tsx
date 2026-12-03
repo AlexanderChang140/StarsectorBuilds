@@ -15,10 +15,7 @@ export function NewBuild() {
     const parsedShipId = parseIntOrNaN(shipId);
     const parsedVersionId = parseIntOrNaN(shipVersionId);
 
-    const selectedVersionQuery = useSelectedShipVersionQuery(
-        parsedShipId,
-        parsedVersionId,
-    );
+    const selectedVersionQuery = useSelectedShipVersionQuery(parsedShipId, parsedVersionId);
     const shipData = selectedVersionQuery.data;
 
     const shipVersionListQuery = useShipVersionListQuery(parsedShipId);

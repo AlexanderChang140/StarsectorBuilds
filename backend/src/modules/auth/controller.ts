@@ -2,9 +2,9 @@ import type { Request, Response } from 'express';
 
 import { signup, login, logout, validateSession } from './service.ts';
 import { config } from '../../config/env.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
 import { Status } from '../../server/constants/http.ts';
 import { BadRequestError, UnauthorizedError } from '../../server/error.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
 import { logger } from '../../utils/logger.ts';
 
 export const postSignup = asyncHandler(async (req: Request, res: Response) => {

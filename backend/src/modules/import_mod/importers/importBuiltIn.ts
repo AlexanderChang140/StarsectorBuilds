@@ -11,7 +11,7 @@ import {
     insertBuiltInWeapon,
     insertBuiltInWing,
 } from '../../ships/service.ts';
-import { getWeaponId } from '../../weapons/service.ts';
+import { selectWeaponId } from '../../weapons/service.ts';
 import type { PreparedBuiltIn } from '../types/ships.ts';
 
 export async function importBuiltIn(
@@ -35,7 +35,7 @@ export async function importBuiltIn(
             for (const [slotCode, weaponCode] of Object.entries(
                 builtIn.preparedBuiltInWeapons,
             )) {
-                const weapon = await getWeaponId({
+                const weapon = await selectWeaponId({
                     where: createKeyedFilter('code', weaponCode),
                     client,
                 });

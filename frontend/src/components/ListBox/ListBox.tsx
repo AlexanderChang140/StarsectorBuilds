@@ -7,7 +7,7 @@ import {
     type ListBoxProps,
 } from 'react-aria-components';
 
-import styles from './Listbox.module.css';
+import styles from './ListBox.module.css';
 import { Text } from '../Content/Content';
 
 export function ListBox<T extends object>({

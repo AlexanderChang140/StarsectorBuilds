@@ -11,10 +11,7 @@ const MAX_FLUX_ITEM_MAP: Record<ShipSize, number> = {
 };
 
 export function getMaxFluxItems(shipSize: string | undefined) {
-    if (!shipSize) {
-        return 0;
-    }
-    return MAX_FLUX_ITEM_MAP[shipSize.toLowerCase() as ShipSize] ?? 0;
+    return MAX_FLUX_ITEM_MAP[shipSize?.toLowerCase() as ShipSize] ?? 0;
 }
 
 export function getCapacity(capacitors: number) {

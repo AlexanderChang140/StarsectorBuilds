@@ -51,7 +51,7 @@ export default function WeaponDisplay() {
         versionsQuery.data?.data,
         'weapon_version_id',
     );
-    const data = versionQuery.data;
+    const data = versionQuery.data.data;
 
     return (
         <div className={styles.display}>

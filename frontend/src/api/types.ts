@@ -15,13 +15,17 @@ export type WeaponSubRoute =
     | `weapons/${number}/versions`
     | `weapons/${number}/versions/latest`
     | 'weapon-versions'
+    | 'weapon-versions/resolve'
     | `weapon-versions/${number}`;
 
 export type WingRoute = `${WingSubRoute}`;
-export type WingSubRoute = `wings/${number}/versions` | `wing-versions`;
+export type WingSubRoute =
+    | `wings/${number}/versions`
+    | 'wing-versions'
+    | 'wing-versions/resolve';
 
 export type HullmodRoute = `${HullmodSubRoute}`;
-export type HullmodSubRoute = `hullmod-versions`;
+export type HullmodSubRoute = 'hullmod-versions' | 'hullmod-versions/resolve';
 
 export type BuildRoute = BuildSubRoute;
 export type BuildSubRoute = 'builds' | `builds/${number}`;

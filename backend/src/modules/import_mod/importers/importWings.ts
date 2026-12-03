@@ -9,7 +9,7 @@ import { insertJunctionItems } from '../../../db/helpers/insert.ts';
 import { getOrThrow } from '../../../utils/helpers.ts';
 import { logger } from '../../../utils/logger.ts';
 import { selectShipId } from '../../ships/service.ts';
-import { getWeaponId } from '../../weapons/service.ts';
+import { selectWeaponId } from '../../weapons/service.ts';
 import {
     getWingFormations,
     getWingRoles,
@@ -101,7 +101,7 @@ export async function importWings(
                     weaponGroup.weapons,
                 )) {
                     const weaponId = (
-                        await getWeaponId({
+                        await selectWeaponId({
                             where: createKeyedFilter('code', weapon),
                             client,
                         })

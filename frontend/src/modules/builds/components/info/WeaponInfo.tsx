@@ -1,10 +1,16 @@
 import type { Projection } from '@starsector-builds/shared/types';
 import type { WeaponVersionFull } from '@starsector-builds/shared/weapons/schema';
 
+import {
+    MiscStat,
+    RowSpace,
+    SectionHeader,
+    StatRow,
+} from '@/components/Info/Info';
+import infoStyles from '@/components/Info/Info.module.css';
 import { capitalize } from '@/utils/string';
 
-import { MiscStat, RowSpace, StatRow } from './Info';
-import styles from './Info.module.css';
+import styles from './TooltipInfo.module.css';
 import type { WEAPON_KEYS } from '../../constants/keys';
 
 interface WeaponInfoProps {
@@ -20,7 +26,7 @@ export default function WeaponInfo({ weapon }: WeaponInfoProps) {
     return (
         <article className={styles.info}>
             <section className={styles.description}>
-                <h3 className={styles.displayName}>{weapon.display_name}</h3>
+                <h2 className={styles.displayName}>{weapon.display_name}</h2>
                 <p>
                     <span className={styles.designTypeLabel}>
                         Design type:{' '}
@@ -37,8 +43,8 @@ export default function WeaponInfo({ weapon }: WeaponInfoProps) {
                 </p>
             </section>
             <section>
-                <h4 className={styles.sectionHeader}>Primary data</h4>
-                <dl className={styles.data}>
+                <SectionHeader title="Primary data" />
+                <dl className={infoStyles.data}>
                     <StatRow
                         label={'Primary role'}
                         value={weapon.primary_role_str}
@@ -71,10 +77,10 @@ export default function WeaponInfo({ weapon }: WeaponInfoProps) {
                 <p className={styles.miscTip}>{getMiscTip(weapon)}</p>
             </section>
             <section>
-                <h4 className={styles.sectionHeader}>Ancillary data</h4>
-                <dl className={styles.data}>
-                    <dt className={styles.label}>Damage type</dt>
-                    <dd className={styles.value}>
+                <SectionHeader title="Ancillary data" />
+                <dl className={infoStyles.data}>
+                    <dt className={infoStyles.label}>Damage type</dt>
+                    <dd className={infoStyles.value}>
                         <div>
                             {getDamageTypeStr(
                                 weapon.damage_type,

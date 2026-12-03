@@ -8,6 +8,11 @@ import type { ShipSize } from '@/types/ship';
 
 import { ShipCanvas } from './canvas/ShipCanvas';
 import { DisplayHullmods } from './overview/DisplayHullmods';
+import {
+    calculateWeaponFluxUpkeep,
+    getCapacity,
+    getDissipation,
+} from '../../ships/utils/flux';
 import { ShipName } from '../components/misc/ShipName';
 import { WingSlots } from '../components/misc/WingSlots';
 import { ShipInfo } from '../components/overview/ShipStats';
@@ -18,11 +23,6 @@ import useInstalledHullmodsQuery from '../hooks/queries/useInstalledHullmodsQuer
 import useInstalledWeaponsQuery from '../hooks/queries/useInstalledWeaponsQuery';
 import useInstalledWingsQuery from '../hooks/queries/useInstalledWingsQuery';
 import type { ShipData } from '../types';
-import {
-    calculateWeaponFluxUpkeep,
-    getCapacity,
-    getDissipation,
-} from '../utils/flux';
 import { calculateOp } from '../utils/op';
 
 interface ShipViwerProps {
@@ -197,7 +197,7 @@ function useShipHullmods({
     buildData: BuildFull;
     shipData: ShipData;
 }) {
-    const shipBuiltInVids = shipData.built_in_hullmods.map(([, vid]) => vid);
+    const shipBuiltInVids = shipData.built_in_hullmods;
     const playerBuiltInVids = buildData.built_in_hullmods;
     const nonBuiltInVids = buildData.installed_hullmods;
 

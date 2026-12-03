@@ -6,7 +6,7 @@ import { buildApiRequest } from '@/api/apiRequestBuilder';
 import fetchSafe from '@/api/fetchSafe';
 import type { ApiEndpoint, Order, Sort } from '@/api/types';
 import PaginationControls from '@/components/pagination/PaginationControls';
-import Table from '@/components/table/Table';
+import Table from '@/components/Table/Table';
 import type { StringKeys } from '@/types/generic';
 
 import styles from './DataTable.module.css';

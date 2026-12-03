@@ -13,13 +13,16 @@ import { useImageSize } from '../../hooks/useImageSize';
 interface ShipBuilderProps {
     src: string;
     slotsProps: ShipBuilderSlotsProps;
+    defaultShipScale?: number;
 }
 
-export const DEFAULT_SHIP_SCALE = 1.5;
-
-export function ShipCanvas({ src, slotsProps }: ShipBuilderProps) {
+export function ShipCanvas({
+    src,
+    slotsProps,
+    defaultShipScale = 1.5,
+}: ShipBuilderProps) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [scale, setScale] = useState(DEFAULT_SHIP_SCALE);
+    const [scale, setScale] = useState(defaultShipScale);
 
     const { imgRef, imgSize } = useImageSize();
 
@@ -70,7 +73,7 @@ export function ShipCanvas({ src, slotsProps }: ShipBuilderProps) {
                 imgSize={imgSize}
                 containerRef={containerRef}
                 props={slotsProps}
-            ></WeaponSlots>
+            />
         </div>
     );
 }

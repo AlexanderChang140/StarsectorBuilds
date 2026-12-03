@@ -1,7 +1,7 @@
 import { WEAPON_VERSION_FULL_KEYS } from '@starsector-builds/shared/weapons/schema';
 
-import type { WeaponVersionsFullRow } from '../../db/tables.ts';
 import type { FilterableColumnKeys } from '../../db/helpers/filter.ts';
+import type { WeaponVersionsFullRow } from '../../db/tables.ts';
 import { removeArrayKeys } from '../../utils/helpers.ts';
 
 export const WEAPON_TYPE_LIST = [
@@ -19,7 +19,7 @@ export const WEAPON_TYPE_LIST = [
     'STATION_MODULE',
 ] as const;
 
-export const WEAPON_VERSIONS_FILTER_COLUMNS = removeArrayKeys(
+export const WEAPON_VERSION_FULL_FILTER_KEYS = removeArrayKeys(
     WEAPON_VERSION_FULL_KEYS,
     ['groups', 'hints', 'no_dps_tooltip', 'tags'],
 ) satisfies FilterableColumnKeys<WeaponVersionsFullRow>;

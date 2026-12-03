@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
 import {
     Button,
     Label,
     Popover,
     Select,
     SelectValue,
+    type Key,
 } from 'react-aria-components';
-import type { SetURLSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 
 import type { Item } from '@/types/component';
-import { typedEntries } from '@/utils/object';
 import { sortSubset } from '@/utils/sort';
 
 import styles from './DataTableFilters.module.css';
@@ -24,50 +23,52 @@ export type TableFilter<TData> = {
 
 interface DataTableFiltersProps<TData> {
     tableFilters: readonly TableFilter<TData>[];
-    setSearchParams: SetURLSearchParams;
 }
 
 export default function DataTableFilters<TData>({
     tableFilters,
-    setSearchParams,
 }: DataTableFiltersProps<TData>) {
-    const [currSelected, setCurrSelected] = useState<
-        Partial<Record<string, string[]>>
-    >({});
-
-    useEffect(() => {
-        setSearchParams((prev) => {
-            const params = new URLSearchParams(prev);
-            typedEntries(currSelected).forEach(([field, items]) => {
-                params.delete(field);
-                items?.forEach((value) => {
-                    params.append(field, value);
-                });
-            });
-            return params;
-        });
-    }, [setSearchParams, currSelected]);
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const handleSelectionChange = (
         field: string,
-        selection: (string | number)[],
+        selection: Key | Key[] | null,
     ) => {
-        setCurrSelected((prev) => {
-            const selected = [...selection].map(String);
-            return { ...prev, [field]: selected };
+        const values =
+            selection == null
+                ? []
+                : Array.isArray(selection)
+                  ? selection
+                  : [selection];
+        const selected = [...values].map(String);
+
+        setSearchParams((prev) => {
+            const params = new URLSearchParams(prev);
+            params.delete(field);
+            selected.forEach((value) => {
+                params.append(field, value);
+            });
+            return params;
         });
     };
 
     return tableFilters.map((filter) => {
+        const selectedForField = searchParams.getAll(filter.field);
+        const sortedSelected = sortSubset(
+            filter.items.map((item) => item.value),
+            selectedForField,
+        );
+
         return (
             <Select
                 key={filter.field}
                 className={styles.select}
-                selectionMode="multiple"
-                value={sortSubset(
-                    filter.items.map((item) => item.value),
-                    currSelected[filter.field] ?? [],
-                )}
+                selectionMode={filter.isMultiSelect ? 'multiple' : 'single'}
+                value={
+                    filter.isMultiSelect
+                        ? sortedSelected
+                        : (sortedSelected[0] ?? null)
+                }
                 onChange={(value) => handleSelectionChange(filter.field, value)}
             >
                 <Label className={styles.label}>{filter.label}</Label>

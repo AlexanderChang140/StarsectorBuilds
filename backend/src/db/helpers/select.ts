@@ -8,6 +8,7 @@ import {
     type Filter,
     type FilterableKeys,
 } from './filter.ts';
+import { InvalidSelectionError } from '../error.ts';
 import { createFromClause } from '../fragments/from.ts';
 import { createLimitClause } from '../fragments/limit.ts';
 import { createOffsetClause } from '../fragments/offset.ts';
@@ -40,6 +41,10 @@ export async function select<
     selection: TSelection,
     options?: Options<Table[TTable]> | undefined,
 ): Promise<Projection<SelectableRow<Table[TTable]>, TSelection>[]> {
+    if (selection.length === 0) {
+        throw new InvalidSelectionError();
+    }
+
     const selectClause = createSelectClause(selection);
     const fromClause = createFromClause(table);
     const { clause: filterFragment, params } = createFilterFragment(
@@ -93,7 +98,7 @@ export function makeSelect<
                       Object.entries(options.filter).filter(([k]) =>
                           (allowedKeys as readonly string[]).includes(k),
                       ),
-                  ) as Filter<FilterableRow<Table[TTable]>>) 
+                  ) as Filter<FilterableRow<Table[TTable]>>)
                 : options?.filter;
 
         return select(table, selection, {

@@ -1,0 +1,23 @@
+.section-header {
+    margin: 0.5rem 0;
+    color: var(--section-color, var(--text1-color));
+    text-align: center;
+    background-color: var(--section-bg, var(--header-color));
+    border-radius: 2px;
+}
+
+.row-space {
+    grid-column: 1 / -1;
+    height: 1.5rem;
+}
+
+.value {
+    color: var(--text2-color);
+    text-align: right;
+}
+
+.data {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+}

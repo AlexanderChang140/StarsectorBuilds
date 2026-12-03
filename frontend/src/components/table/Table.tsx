@@ -1,7 +1,7 @@
 import type { Order } from '@/api/types';
-import styles from '@/components/table/Table.module.css';
-import TableBody from '@/components/table/TableBody';
-import TableHead from '@/components/table/TableHead';
+import styles from '@/components/Table/Table.module.css';
+import TableBody from '@/components/Table/TableBody';
+import TableHead from '@/components/Table/TableHead';
 
 type TableProps<T> = {
     columns: {
@@ -21,8 +21,6 @@ export default function Table<T>({
     sort,
     onSortChange,
 }: TableProps<T>) {
-    const data = initialData;
-
     return (
         <div className={styles.tableContainer}>
             <table>
@@ -31,7 +29,7 @@ export default function Table<T>({
                     sort={sort}
                     onSortChange={onSortChange}
                 />
-                <TableBody columns={columns} data={data} links={links} />
+                <TableBody columns={columns} data={initialData} links={links} />
             </table>
         </div>
     );

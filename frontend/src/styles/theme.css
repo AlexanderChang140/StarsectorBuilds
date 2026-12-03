@@ -1,5 +1,5 @@
 :root {
-    --navbar-height: 3.5rem;
+    --navbar-height: 4rem;
     --sidebar-width: 10%;
 
     /* Font */
@@ -16,8 +16,9 @@
     --lotus-blue: #89c6e5;
 
     /* Colorings */
-    --bg-color: #2c2c2c;
+    --bg-color: var(--color-charcoal);
     --border-color: #ff1919;
+    --default-text-color: rgb(255 255 255 / 87%);
     --text1-color: var(--color-sky-blue);
     --text2-color: var(--color-gold);
     --button1-color: var(--color-dark-cyan);

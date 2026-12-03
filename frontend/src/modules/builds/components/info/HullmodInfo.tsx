@@ -3,7 +3,7 @@ import type { Projection } from '@starsector-builds/shared/types';
 import { clsx } from 'clsx';
 
 import customStyles from './HullmodInfo.module.css';
-import styles from './Info.module.css';
+import styles from './TooltipInfo.module.css';
 
 type HullmodKeys = ['display_name', 'hullmod_desc', 'hullmod_desc_s_mod'];
 

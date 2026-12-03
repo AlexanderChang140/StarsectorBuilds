@@ -29,7 +29,7 @@ import {
     insertShipVersion,
     insertShipWeaponSlot,
 } from '../../ships/service.ts';
-import { getWeaponSizes, getWeaponTypes } from '../../weapons/service.ts';
+import { selectWeaponSizes, selectWeaponTypes } from '../../weapons/service.ts';
 import { buildImage } from '../parsers/imageParser.ts';
 import type { PreparedFullShip } from '../types/ships.ts';
 
@@ -51,8 +51,8 @@ export async function importShips(
     const mountTypes = await selectMountTypes(client);
     const shieldTypes = await selectShieldTypes(client);
     const shipSizes = await selectShipSizes(client);
-    const weaponTypes = await getWeaponTypes(client);
-    const weaponSizes = await getWeaponSizes(client);
+    const weaponTypes = await selectWeaponTypes(client);
+    const weaponSizes = await selectWeaponSizes(client);
 
     for (const [code, ship] of Object.entries(preparedFullShips)) {
         const preparedImage = preparedImages[code] ?? null;

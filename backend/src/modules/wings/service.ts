@@ -1,13 +1,17 @@
+import type { Projection } from '@starsector-builds/shared/types';
 import {
-    WING_KEYS,
+    WING_VERSION_FULL_KEYS,
     WingVersionFullSchema,
 } from '@starsector-builds/shared/wings/schema';
 
 import { ROW_LIMIT } from '../../config/database.ts';
-import { createKeyedFilter } from '../../db/helpers/filter.ts';
+import { pool } from '../../db/client.ts';
+import { createLimitClause } from '../../db/fragments/limit.ts';
+import { createSelectClause } from '../../db/fragments/select.ts';
 import { makeInsertReturn } from '../../db/helpers/insert.ts';
 import {
     makeSelectCodeIdRecord,
+    select,
     selectWithCount,
 } from '../../db/helpers/select.ts';
 import type { WingVersionsFullRow } from '../../db/tables.ts';
@@ -26,7 +30,7 @@ export async function fetchWingVersionsFull(
     options?: Options<WingVersionsFullRow>,
 ) {
     const safeOptions: Options<WingVersionsFullRow> = {
-        filter: sanitizeFilter(options?.filter, WING_KEYS),
+        filter: sanitizeFilter(options?.filter, WING_VERSION_FULL_KEYS),
         order: sanitizeOrder(options?.order),
         limit: sanitizeLimit(options?.limit, ROW_LIMIT),
         offset: sanitizeOffset(options?.offset),
@@ -52,18 +56,14 @@ export async function fetchWingVersionFull(
     options?: Options<WingVersionsFullRow>,
 ) {
     const safeOptions: Options<WingVersionsFullRow> = {
-        filter: sanitizeFilter(options?.filter, WING_KEYS),
+        filter: sanitizeFilter(options?.filter, WING_VERSION_FULL_KEYS),
         limit: 1,
         client: options?.client,
     };
 
-    const result = await selectWithCount(
-        'wing_versions_full',
-        selection,
-        safeOptions,
-    );
+    const result = await select('wing_versions_full', selection, safeOptions);
     const parsed = parseProjectionArray(
-        result.rows,
+        result,
         selection,
         WingVersionFullSchema,
     );
@@ -76,19 +76,68 @@ export async function fetchWingVersionFull(
     return data;
 }
 
-export async function fetchWingVersionFullByVid(
-    wingVid: number,
-    selection: Selection<WingVersionsFullRow>,
-    options?: Options<WingVersionsFullRow>,
-) {
-    const nextOptions: Options<WingVersionsFullRow> = {
-        ...options,
-        filter: createKeyedFilter('wing_version_id', wingVid),
-    };
+export async function fetchResolvedWingVersionsFull<
+    TSelection extends Selection<WingVersionsFullRow>,
+>({
+    selection,
+    wingIds,
+    modVersionIds = [],
+    options,
+}: {
+    selection: TSelection;
+    wingIds: number[];
+    modVersionIds?: number[];
+    options?: Options<WingVersionsFullRow>;
+}) {
+    const uniqueWingIds = Array.from(new Set(wingIds));
+    const uniqueModVersionIds = Array.from(new Set(modVersionIds));
 
-    const result = await fetchWingVersionsFull(selection, nextOptions);
+    if (uniqueWingIds.length === 0) {
+        return [];
+    }
 
-    return result.rows[0] ?? null;
+    const selectClause = createSelectClause(selection);
+    const limitClause = createLimitClause(ROW_LIMIT);
+    const query = `
+        WITH target_wings AS (
+            SELECT DISTINCT unnest($1::int[]) AS wing_id
+        ),
+        preferred_mods AS (
+            SELECT DISTINCT unnest($2::int[]) AS mod_version_id
+        ),
+        ranked_versions AS (
+            SELECT
+                wvf.*,
+                ROW_NUMBER() OVER (
+                    PARTITION BY wvf.fighter_ship_id
+                    ORDER BY
+                        CASE WHEN pm.mod_version_id IS NOT NULL THEN 0 ELSE 1 END,
+                        wvf.major DESC,
+                        wvf.minor DESC,
+                        wvf.patch DESC,
+                        wvf.wing_version_id DESC
+                ) AS rn
+            FROM wing_versions_full wvf
+            JOIN target_wings tw ON tw.wing_id = wvf.fighter_ship_id
+            LEFT JOIN preferred_mods pm ON pm.mod_version_id = wvf.mod_version_id
+        )
+        SELECT ${selectClause}
+        FROM ranked_versions
+        WHERE rn = 1
+        ${limitClause};`;
+
+    const executor = options?.client ?? pool;
+    const result = await executor.query<
+        Projection<WingVersionsFullRow, TSelection>
+    >(query, [uniqueWingIds, uniqueModVersionIds]);
+
+    const parsed = parseProjectionArray(
+        result.rows,
+        selection,
+        WingVersionFullSchema,
+    );
+
+    return parsed;
 }
 
 export const getWingFormations = makeSelectCodeIdRecord('wing_formations');

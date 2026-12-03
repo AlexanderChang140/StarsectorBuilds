@@ -13,9 +13,14 @@ body {
     min-height: 100dvh;
 }
 
+
 main {
     grid-area: main;
     padding: calc(1rem + var(--navbar-height)) 2rem;
+}
+
+nav {
+    background-color: var(--bg-color);
 }
 
 footer {
@@ -23,9 +28,85 @@ footer {
     border-top: 1px solid var(--border-color);
 }
 
-main,
-aside,
-nav,
-footer {
-    background: var(--bg-color);
+.title {
+    font-size: large;
+}
+
+.background {
+    background-color: #05080d;
+    background-image:
+        /* 1. Foreground stars */
+        radial-gradient(
+            1.5px 1.5px at 45px 75px,
+            rgb(220 245 255 / 90%) 50%,
+            transparent 100%
+        ),
+        radial-gradient(
+            1.5px 1.5px at 185px 210px,
+            rgb(255 232 195 / 85%) 50%,
+            transparent 100%
+        ),
+        radial-gradient(
+            2px 2px at 310px 115px,
+            rgb(160 230 255 / 85%) 50%,
+            transparent 100%
+        ),
+        /* 2. Starfield layer */
+        radial-gradient(
+                1px 1px at 95px 140px,
+                rgb(255 255 255 / 65%) 50%,
+                transparent 100%
+            ),
+        radial-gradient(
+            1px 1px at 220px 60px,
+            rgb(200 235 255 / 60%) 50%,
+            transparent 100%
+        ),
+        radial-gradient(
+            1px 1px at 140px 265px,
+            rgb(255 255 255 / 55%) 50%,
+            transparent 100%
+        ),
+        /* 3. Distant micro-dust stars */
+        radial-gradient(
+                1px 1px at 30px 25px,
+                rgb(180 210 230 / 35%) 50%,
+                transparent 100%
+            ),
+        radial-gradient(
+            1px 1px at 85px 95px,
+            rgb(180 210 230 / 30%) 50%,
+            transparent 100%
+        ),
+        /* 4. Nebula clouds */
+        radial-gradient(
+                ellipse 65% 50% at 18% 22%,
+                rgb(16 78 96 / 28%) 0%,
+                transparent 70%
+            ),
+        radial-gradient(
+            ellipse 55% 45% at 82% 75%,
+            rgb(120 58 18 / 20%) 0%,
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse 80% 70% at 50% 50%,
+            rgb(10 24 38 / 65%) 0%,
+            #05080d 100%
+        );
+    background-repeat:
+        repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat,
+        no-repeat, no-repeat, no-repeat;
+    background-size:
+        373px 317px,
+        419px 353px,
+        467px 389px,
+        251px 229px,
+        293px 271px,
+        311px 283px,
+        137px 149px,
+        163px 173px,
+        100% 100%,
+        100% 100%,
+        100% 100%;
 }

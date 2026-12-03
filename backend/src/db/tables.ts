@@ -140,9 +140,13 @@ export type ShipTextsRow = DB['ship_texts'];
 export type ShipVersionsRow = DB['ship_versions'];
 
 export type ShipVersionsFullRow = ReplaceKey<
-    DB['ship_versions_full'],
-    'built_in_weapons' | 'built_in_wings' | 'built_in_hullmods',
-    number[][] | null
+    ReplaceKey<
+        DB['ship_versions_full'],
+        'built_in_weapons' | 'built_in_wings',
+        number[][] | null
+    >,
+    'built_in_hullmods',
+    number[]
 >;
 
 export type ShipWeaponSlotsRow = DB['ship_weapon_slots'];

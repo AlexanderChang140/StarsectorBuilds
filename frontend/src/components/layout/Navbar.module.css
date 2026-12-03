@@ -23,14 +23,14 @@ nav {
 
 .start {
     display: flex;
-    gap: 1rem;
+    gap: 2rem;
     align-items: center;
     justify-content: flex-start;
 }
 
 .end {
     display: flex;
-    gap: 1rem;
+    gap: 2rem;
     align-items: center;
     justify-content: flex-end;
 }

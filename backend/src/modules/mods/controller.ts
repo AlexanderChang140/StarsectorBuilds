@@ -14,7 +14,7 @@ import {
     parseModVersionsFilter,
 } from './utils/filterParser.ts';
 import { parseModsSort, parseModVersionsSort } from './utils/sortParser.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
 import { parseLimit } from '../../server/parser/limitParser.ts';
 import { parseOffset } from '../../server/parser/offsetParser.ts';
 import { parseSearch } from '../../server/parser/searchParser.ts';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { clamp } from '@/utils/math';
 
-import { getMaxFluxItems } from '../utils/flux';
+import { getMaxFluxItems } from '../../ships/utils/flux';
 
 const createInitialBuildState = (init: {
     modVid: number;

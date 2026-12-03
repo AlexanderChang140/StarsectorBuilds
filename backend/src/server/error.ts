@@ -25,7 +25,7 @@ export class UnauthorizedError extends AppError {
     readonly statusCode = Status.UNAUTHORIZED;
 }
 
-export class DatabaseError extends AppError {
+export class InternalError extends AppError {
     readonly statusCode = Status.INTERNAL_SERVER_ERROR;
 
     constructor(message = 'A database error occurred') {

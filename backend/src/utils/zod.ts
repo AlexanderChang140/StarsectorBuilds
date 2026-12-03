@@ -50,6 +50,7 @@ export function safeParse<TSchema>(
                         receivedData: data,
                         issues: z.treeifyError(result.error),
                     },
+                    depth: 3,
                 });
                 break;
             }

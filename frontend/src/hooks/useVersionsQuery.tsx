@@ -1,4 +1,5 @@
 import type {
+    ApiResponse,
     PaginatedResponse,
     Projection,
 } from '@starsector-builds/shared/types';
@@ -73,7 +74,7 @@ export default function useVersionsQuery<
     const versionQuery = useQuery({
         queryKey: [versionQueryKey, entityId, versionKey],
         queryFn: () =>
-            fetchSafe<Projection<TData, typeof versionKeys>>(
+            fetchSafe<ApiResponse<Projection<TData, typeof versionKeys>>>(
                 currVersionRequest,
             ),
         enabled: hasValidEntityId,

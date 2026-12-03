@@ -1,13 +1,12 @@
-import dotenv from 'dotenv';
 import { types, Pool } from 'pg';
 
-dotenv.config();
+import { config } from '../config/env.ts';
 
 types.setTypeParser(types.builtins.NUMERIC, (val: string) => parseFloat(val));
 export const pool = new Pool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    password: process.env.DB_PASSWORD,
-    user: process.env.DB_USER,
-    database: process.env.DB_NAME,
+    host: config.db.host,
+    port: config.db.port,
+    password: config.db.password,
+    user: config.db.user,
+    database: config.db.name,
 });

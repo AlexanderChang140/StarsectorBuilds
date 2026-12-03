@@ -1,4 +1,7 @@
-import type { ModDTO, ModVersionDTO } from '@starsector-builds/shared/mods/types';
+import type {
+    ModDTO,
+    ModVersionDTO,
+} from '@starsector-builds/shared/mods/types';
 import type { ShipVersionFull } from '@starsector-builds/shared/ships/schema';
 import type { Projection } from '@starsector-builds/shared/types';
 import { useSearchParams } from 'react-router';
@@ -15,11 +18,7 @@ import toVersionString from '@/utils/toVersionString';
 export default function ShipTable() {
     const [searchParams, setSearchParams] = useSearchParams();
     const filters = (
-        <DataTableFilters
-            key={1}
-            tableFilters={FILTERS}
-            setSearchParams={setSearchParams}
-        />
+        <DataTableFilters key="table-filters" tableFilters={FILTERS} />
     );
 
     const filterChips = (
@@ -29,7 +28,7 @@ export default function ShipTable() {
             Projection<ModVersionDTO, typeof MOD_VERSION_KEYS>,
             typeof MOD_VERSION_KEYS
         >
-            key={0}
+            key="mod-version-chips"
             category={{
                 queryKey: 'shipTableMods',
                 endpoint: '/api/mods',
@@ -46,8 +45,6 @@ export default function ShipTable() {
                 valueKey: 'mod_version_id',
                 labelTransform: (v) => toVersionString(v),
             }}
-            searchParams={searchParams}
-            setSearchParams={setSearchParams}
         />
     );
 
@@ -76,7 +73,7 @@ export default function ShipTable() {
                     )}`,
             }}
             title="Ships"
-        ></DataTable>
+        />
     );
 }
 

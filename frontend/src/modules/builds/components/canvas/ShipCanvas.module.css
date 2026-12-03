@@ -1,6 +1,7 @@
 .wrapper {
     position: relative;
     display: inline-block;
+    transform-origin: center center;
 }
 
 .img {
@@ -13,4 +14,3 @@
     -moz-user-drag: none;
     -o-user-drag: none;
 }
-

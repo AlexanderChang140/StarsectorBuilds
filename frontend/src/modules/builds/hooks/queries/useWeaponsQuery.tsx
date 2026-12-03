@@ -6,9 +6,9 @@ import { buildApiRequest, buildFields } from '@/api/apiRequestBuilder';
 import fetchSafe from '@/api/fetchSafe';
 import type { Filter, Sort } from '@/api/types';
 
-import type { ActiveSlot } from '../../types';
 import { WEAPON_KEYS } from '../../constants/keys';
 import { QUERY_LIMIT } from '../../constants/query';
+import type { ActiveSlot } from '../../types';
 import { expandWeaponSize, expandWeaponType } from '../../utils/weapons';
 
 const MOD_VERSION_ID: keyof WeaponVersionFull = 'mod_version_id';

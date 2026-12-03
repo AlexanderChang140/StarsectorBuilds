@@ -1,25 +1,28 @@
+import {
+    HULLMOD_VERSION_FULL_KEYS,
+    HullmodVersionFullSchema,
+} from '@starsector-builds/shared/hullmods/types';
 import type { Request, Response } from 'express';
 
-import { fetchHullmodVersions } from './service.ts';
-import { parseHullmodVersionFields } from './utils/fieldParser.ts';
-import { parseHullmodVersionFilter } from './utils/filterParser.ts';
-import { parseHullmodTableSort } from './utils/sortParser.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
-import { parseLimit } from '../../server/parser/limitParser.ts';
-import { parseOffset } from '../../server/parser/offsetParser.ts';
+import {
+    HULLMOD_VERSION_FILTER_KEYS,
+    HULLMOD_VERSION_SORT_KEYS,
+} from './constants.ts';
+import {
+    fetchHullmodVersions,
+    fetchResolvedHullmodVersionsFull,
+} from './service.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
+import { parseFilter } from '../../server/parser/filterParser.ts';
+import { parseQuery } from '../../server/parser/queryParser.ts';
+import type { ReqQuery } from '../../types/generic.ts';
 
-export const getAllHullmodVersions = asyncHandler(
+export const getHullmodVersions = asyncHandler(
     async (req: Request, res: Response) => {
         const query = req.query;
 
-        const fields = parseHullmodVersionFields(query);
-        const filter = parseHullmodVersionFilter(query);
-        const order = parseHullmodTableSort(query);
-        const limit = parseLimit(query);
-        const offset = parseOffset(query);
-        const options = { filter, order, limit, offset };
-
-        const { rows, total } = await fetchHullmodVersions(fields, options);
+        const { selection, options } = parseHullmodQuery(query);
+        const { rows, total } = await fetchHullmodVersions(selection, options);
 
         return res.json({
             data: rows,
@@ -27,3 +30,34 @@ export const getAllHullmodVersions = asyncHandler(
         });
     },
 );
+
+export const getResolvedHullmodVersions = asyncHandler(
+    async (req: Request, res: Response) => {
+        const query = req.query;
+
+        const { selection } = parseHullmodQuery(query);
+        const filter = parseFilter(
+            query,
+            ['hullmod_id', 'mod_version_id'],
+            HullmodVersionFullSchema,
+        );
+
+        const result = await fetchResolvedHullmodVersionsFull({
+            selection,
+            hullmodIds: filter.hullmod_id?.values ?? [],
+            modVersionIds: filter.mod_version_id?.values ?? [],
+        });
+
+        return res.json({ data: result });
+    },
+);
+
+function parseHullmodQuery(query: ReqQuery) {
+    return parseQuery(
+        query,
+        HULLMOD_VERSION_FULL_KEYS,
+        HULLMOD_VERSION_FILTER_KEYS,
+        HullmodVersionFullSchema,
+        HULLMOD_VERSION_SORT_KEYS,
+    );
+}

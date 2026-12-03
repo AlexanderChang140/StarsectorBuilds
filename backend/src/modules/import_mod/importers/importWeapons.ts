@@ -22,9 +22,9 @@ import {
     insertWeaponTagJunction,
     insertWeaponGroup,
     insertWeaponGroupJunction,
-    getWeaponSizes,
-    getWeaponTypes,
-    getDamageTypes,
+    selectWeaponSizes,
+    selectWeaponTypes,
+    selectDamageTypes,
 } from '../../weapons/service.ts';
 import { buildImage } from '../parsers/imageParser.ts';
 import type { WeaponWithImages } from '../parsers/weaponParser.ts';
@@ -36,9 +36,9 @@ export async function importWeapons(
 ): Promise<boolean> {
     let dataChanged = false;
 
-    const weaponSizes = await getWeaponSizes(client);
-    const weaponTypes = await getWeaponTypes(client);
-    const damageTypes = await getDamageTypes(client);
+    const weaponSizes = await selectWeaponSizes(client);
+    const weaponTypes = await selectWeaponTypes(client);
+    const damageTypes = await selectDamageTypes(client);
 
     for (const [code, weapon] of Object.entries(weapons)) {
         const {

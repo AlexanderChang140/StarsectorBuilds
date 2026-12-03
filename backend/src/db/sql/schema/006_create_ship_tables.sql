@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS ship_logistic_stats
     cr_deployment_cost integer,
     peak_cr_sec integer,
     cr_loss_per_sec numeric,
+    deployment_cost integer,
     PRIMARY KEY (ship_instance_id),
     FOREIGN KEY (ship_instance_id) REFERENCES ship_instances(id) ON DELETE CASCADE
 );

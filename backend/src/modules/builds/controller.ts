@@ -5,9 +5,9 @@ import {
 import type { Request, Response } from 'express';
 
 import { createBuild, fetchBuildById, fetchBuilds } from './service.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
 import { Status } from '../../server/constants/http.ts';
 import { BadRequestError } from '../../server/error.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
 import { parseFields } from '../../server/parser/fieldParser.ts';
 import { parseLimit } from '../../server/parser/limitParser.ts';
 import { parseOffset } from '../../server/parser/offsetParser.ts';

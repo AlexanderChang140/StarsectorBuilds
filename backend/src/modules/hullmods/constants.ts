@@ -1,29 +1,16 @@
-import type { HullmodVersionsFullRow } from '../../db/tables.ts';
+import { HULLMOD_VERSION_FULL_KEYS } from '@starsector-builds/shared/hullmods/types';
 
-export const HULLMOD_VERSIONS_FULL_COLUMNS = [
-    'base_value',
-    'cost_capital',
-    'cost_cruiser',
-    'cost_destroyer',
-    'cost_frigate',
-    'data_hash',
-    'display_name',
-    'hide',
-    'hide_everywhere',
-    'hullmod_code',
-    'hullmod_desc',
-    'hullmod_desc_s_mod',
-    'hullmod_id',
-    'hullmod_image_file_path',
-    'hullmod_instance_id',
-    'hullmod_version_id',
-    'major',
-    'manufacturer',
-    'minor',
-    'mod_id',
-    'mod_name',
-    'mod_version_id',
-    'patch',
-    'tags',
-    'ui_tags',
-] as const satisfies readonly (keyof HullmodVersionsFullRow)[];
+import type { FilterableColumnKeys } from '../../db/helpers/filter.ts';
+import type { HullmodVersionsFullRow } from '../../db/tables.ts';
+import type { SortableColumnKeys } from '../../server/parser/sortParser.ts';
+import { removeArrayKeys } from '../../utils/helpers.ts';
+
+export const HULLMOD_VERSION_FILTER_KEYS = removeArrayKeys(
+    HULLMOD_VERSION_FULL_KEYS,
+    ['tags', 'ui_tags'],
+) satisfies FilterableColumnKeys<HullmodVersionsFullRow>;
+
+export const HULLMOD_VERSION_SORT_KEYS = removeArrayKeys(
+    HULLMOD_VERSION_FULL_KEYS,
+    ['tags', 'ui_tags', 'hide', 'hide_everywhere'],
+) satisfies SortableColumnKeys<HullmodVersionsFullRow>;

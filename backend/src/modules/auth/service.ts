@@ -13,7 +13,7 @@ import type { SessionsRow, UsersRow } from '../../db/tables.ts';
 import type { InsertableRow } from '../../db/types.ts';
 import {
     ConflictError,
-    DatabaseError,
+    InternalError,
     UnauthorizedError,
 } from '../../server/error.ts';
 import { getUser, insertUser } from '../users/service.ts';
@@ -109,7 +109,7 @@ async function createSession(userId: number, client?: PoolClient) {
     });
 
     if (!row.inserted) {
-        throw new DatabaseError('Failed to create session token');
+        throw new InternalError('Failed to create session token');
     }
 
     return token;

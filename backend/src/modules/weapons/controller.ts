@@ -1,21 +1,24 @@
-import { WEAPON_VERSION_FULL_KEYS } from '@starsector-builds/shared/weapons/schema';
+import {
+    WEAPON_VERSION_FULL_KEYS,
+    WeaponVersionFullSchema,
+} from '@starsector-builds/shared/weapons/schema';
 import type { Request, Response } from 'express';
 
+import { WEAPON_VERSION_FULL_FILTER_KEYS } from './constants.ts';
 import {
-    fetchWeaponVersionById,
+    fetchResolvedWeaponVersionsFull,
+    fetchWeaponVersion,
     fetchWeaponVersions,
-    fetchWeaponVersionsById,
 } from './service.ts';
-import { parseWeaponsVersionsFilter } from './utils/filterParser.ts';
-import { parseWeaponVersionsSort } from './utils/sortParser.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
-import { BadRequestError, NotFoundError } from '../../server/error.ts';
-import { parseFields } from '../../server/parser/fieldParser.ts';
-import { parseLimit } from '../../server/parser/limitParser.ts';
-import { parseOffset } from '../../server/parser/offsetParser.ts';
+import { createFilterCondition, createFilterOption } from '../../db/helpers/filter.ts';
+import { BadRequestError } from '../../server/error.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
+import { parseFilter } from '../../server/parser/filterParser.ts';
+import { parseQuery } from '../../server/parser/queryParser.ts';
+import type { ReqQuery } from '../../types/generic.ts';
 import { numberOrNull } from '../../utils/parse.ts';
 
-export const getWeaponVersions = asyncHandler(
+export const getWeaponVersionsByWeaponId = asyncHandler(
     async (req: Request, res: Response) => {
         const query = req.query;
         const weaponId = numberOrNull(req.params.weaponId);
@@ -24,18 +27,14 @@ export const getWeaponVersions = asyncHandler(
             throw new BadRequestError('Invalid weapon ID');
         }
 
-        const fields = parseFields(query, WEAPON_VERSION_FULL_KEYS);
-        const filter = parseWeaponsVersionsFilter(query, ['weapon_id']);
-        const order = parseWeaponVersionsSort(query);
-        const limit = parseLimit(query);
-        const offset = parseOffset(query);
-
-        const options = { filter, order, limit, offset };
-        const { rows, total } = await fetchWeaponVersionsById(
-            weaponId,
-            fields,
-            options,
-        );
+        const { selection, options } = parseWeaponQuery(query);
+        const { rows, total } = await fetchWeaponVersions(selection, {
+            ...options,
+            filter: {
+                ...options.filter,
+                weapon_id: createFilterCondition(weaponId),
+            },
+        });
 
         return res.json({ data: rows, meta: { total } });
     },
@@ -50,32 +49,33 @@ export const getLatestWeaponVersion = asyncHandler(
             throw new BadRequestError('Invalid weapon ID');
         }
 
-        const fields = parseFields(query, WEAPON_VERSION_FULL_KEYS);
-        const filter = parseWeaponsVersionsFilter(query, ['weapon_id']);
+        const {
+            selection,
+            options: { filter },
+        } = parseWeaponQuery(query);
 
-        const options = { filter };
-        const result = await fetchWeaponVersionsById(weaponId, fields, options);
-
-        if (result === null) {
-            throw new NotFoundError('No weapon version found');
-        }
+        const result = await fetchWeaponVersions(selection, {
+            filter: {
+                ...filter,
+                weapon_id: createFilterCondition(weaponId),
+            },
+            order: [
+                { field: 'major', order: 'ASC' },
+                { field: 'minor', order: 'ASC' },
+                { field: 'patch', order: 'ASC' },
+            ],
+        });
 
         return res.json({ data: result });
     },
 );
 
-export const getAllWeaponVersions = asyncHandler(
+export const getWeaponVersions = asyncHandler(
     async (req: Request, res: Response) => {
         const query = req.query;
 
-        const fields = parseFields(query, WEAPON_VERSION_FULL_KEYS);
-        const filter = parseWeaponsVersionsFilter(query);
-        const order = parseWeaponVersionsSort(query);
-        const limit = parseLimit(query);
-        const offset = parseOffset(query);
-
-        const options = { filter, order, limit, offset };
-        const { rows, total } = await fetchWeaponVersions(fields, options);
+        const {selection, options} = parseWeaponQuery(query)
+        const { rows, total } = await fetchWeaponVersions(selection, options);
 
         return res.json({ data: rows, meta: { total } });
     },
@@ -90,13 +90,43 @@ export const getWeaponVersion = asyncHandler(
             throw new BadRequestError('Invalid weapon version ID');
         }
 
-        const fields = parseFields(query, WEAPON_VERSION_FULL_KEYS);
-        const result = await fetchWeaponVersionById(weaponVersionId, fields);
-
-        if (result == null) {
-            throw new NotFoundError('No weapon version found');
-        }
+        const { selection } = parseWeaponQuery(query);
+        const result = await fetchWeaponVersion(
+            selection,
+            createFilterOption('weapon_version_id', weaponVersionId),
+        );
 
         return res.json({ data: result });
     },
 );
+
+export const getResolvedWeaponVersions = asyncHandler(
+    async (req: Request, res: Response) => {
+        const query = req.query;
+
+        const { selection } = parseWeaponQuery(query);
+        const filter = parseFilter(
+            query,
+            ['weapon_id', 'mod_version_id'],
+            WeaponVersionFullSchema,
+        );
+
+        const result = await fetchResolvedWeaponVersionsFull({
+            selection,
+            weaponIds: filter.weapon_id?.values ?? [],
+            modVersionIds: filter.mod_version_id?.values ?? [],
+        });
+
+        return res.json({ data: result });
+    },
+);
+
+function parseWeaponQuery(query: ReqQuery) {
+    return parseQuery(
+        query,
+        WEAPON_VERSION_FULL_KEYS,
+        WEAPON_VERSION_FULL_FILTER_KEYS,
+        WeaponVersionFullSchema,
+        WEAPON_VERSION_FULL_FILTER_KEYS,
+    );
+}

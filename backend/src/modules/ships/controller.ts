@@ -3,7 +3,6 @@ import {
     SHIP_WEAPON_SLOT_FULL_KEYS,
     ShipVersionFullSchema,
     ShipWeaponSlotFullSchema,
-    type ShipVersionFull,
 } from '@starsector-builds/shared/ships/schema';
 import type { Request, Response } from 'express';
 
@@ -20,9 +19,8 @@ import {
     createFilterCondition,
     createFilterOption,
 } from '../../db/helpers/filter.ts';
-import type { Options } from '../../db/types.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
 import { BadRequestError } from '../../server/error.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
 import { parseQuery } from '../../server/parser/queryParser.ts';
 import type { ReqQuery } from '../../types/generic.ts';
 import { numberOrNull } from '../../utils/parse.ts';
@@ -36,11 +34,14 @@ export const getShipVersionsByShipId = asyncHandler(
             throw new BadRequestError('Invalid ship ID');
         }
 
-        const { selection } = parseShipVersionQuery(query);
-        const { rows, total } = await fetchShipVersionsFull(
-            selection,
-            createFilterOption('ship_id', shipId),
-        );
+        const { selection, options } = parseShipVersionQuery(query);
+        const { rows, total } = await fetchShipVersionsFull(selection, {
+            ...options,
+            filter: {
+                ...options.filter,
+                ship_id: createFilterCondition(shipId),
+            },
+        });
 
         return res.json({ data: rows, meta: { total } });
     },
@@ -55,9 +56,13 @@ export const getLatestShipVersionByShipId = asyncHandler(
             throw new BadRequestError('Invalid ship ID');
         }
 
-        const { selection } = parseShipVersionQuery(query);
-        const options: Options<ShipVersionFull> = {
+        const {
+            selection,
+            options: { filter },
+        } = parseShipVersionQuery(query);
+        const result = await fetchShipVersionFull(selection, {
             filter: {
+                ...filter,
                 ship_id: createFilterCondition(shipId),
             },
             order: [
@@ -65,8 +70,7 @@ export const getLatestShipVersionByShipId = asyncHandler(
                 { field: 'minor', order: 'ASC' },
                 { field: 'patch', order: 'ASC' },
             ],
-        };
-        const result = await fetchShipVersionFull(selection, options);
+        });
 
         return res.json({ data: result });
     },
@@ -98,7 +102,7 @@ export const getShipVersionByVid = asyncHandler(
             createFilterOption('ship_version_id', shipVersionId),
         );
 
-        return res.json(result);
+        return res.json({ data: result });
     },
 );
 

@@ -8,6 +8,7 @@ import { parse as jparse } from 'jsonc-parser';
 
 import { prepareImage } from './imageParser.ts';
 import type { PreparedImage } from '../../images/types.ts';
+import { isShieldType, isShipSize } from '../../ships/utils/validate.ts';
 import type {
     PreparedBuiltIn,
     PreparedFullShip,
@@ -21,7 +22,6 @@ import type {
     PreparedShipText,
     PreparedShipWeaponSlot,
 } from '../types/ships.ts';
-import { isShieldType, isShipSize } from '../../ships/utils/validate.ts';
 import {
     convertString,
     convertDecimal,

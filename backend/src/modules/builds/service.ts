@@ -18,10 +18,10 @@ import { parseProjection, parseProjectionArray } from '../../utils/zod.ts';
 import { fetchHullmodVersions } from '../hullmods/service.ts';
 import { fetchModVersions } from '../mods/service.ts';
 import { fetchShipVersionFull } from '../ships/service.ts';
-import { fetchWeaponVersionById } from '../weapons/service.ts';
 import {
-    fetchWingVersionFull,
-} from '../wings/service.ts';
+    fetchWeaponVersion,
+} from '../weapons/service.ts';
+import { fetchWingVersionFull } from '../wings/service.ts';
 
 export async function fetchBuildById<
     TSelection extends Selection<BuildsFullRow>,
@@ -110,9 +110,10 @@ export async function createBuild(userId: number, build: PreparedBuild) {
 
         await Promise.all(
             Object.entries(build.weapons).map(async ([slotId, weaponVid]) => {
-                const weapon = await fetchWeaponVersionById(weaponVid, [
-                    'mod_version_id',
-                ]);
+                const weapon = await fetchWeaponVersion(
+                    ['mod_version_id'],
+                    createFilterOption('weapon_version_id', weaponVid),
+                );
 
                 if (!weapon) {
                     throw new BadRequestError(

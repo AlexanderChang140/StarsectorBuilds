@@ -1,9 +1,14 @@
 import express from 'express';
 
-import { getAllHullmodVersions } from './controller.ts';
+import {
+    getHullmodVersions,
+    getResolvedHullmodVersions,
+} from './controller.ts';
 
 const router = express.Router();
 
-router.get('/hullmod-versions', getAllHullmodVersions);
+router.get('/hullmod-versions', getHullmodVersions);
+
+router.get('/hullmod-versions/resolve', getResolvedHullmodVersions);
 
 export default router;

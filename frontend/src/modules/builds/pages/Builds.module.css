@@ -1,0 +1,31 @@
+.builds {
+}
+
+.listbox-item {
+    display: grid;
+    grid-template-areas:
+        'icon title  .'
+        'icon author likes'
+        'icon tags   .';
+    grid-template-columns: auto 1fr auto;
+}
+
+.icon {
+    grid-area: icon;
+}
+
+.title {
+    grid-area: title;
+}
+
+.author {
+    grid-area: author;
+}
+
+.tags {
+    grid-area: tags;
+}
+
+.link {
+    color: var(--text1-color);
+}

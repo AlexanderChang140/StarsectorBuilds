@@ -4,7 +4,7 @@ import useInstalledHullmodsQuery from '../queries/useInstalledHullmodsQuery';
 interface UseShipHullmodsProps {
     modVersions: number[];
     hullmods: Record<number, boolean>;
-    builtInHullmods: number[][];
+    builtInHullmods: number[];
     pageIndex: number;
 }
 
@@ -21,7 +21,7 @@ export function useShipHullmods({
         data.map((hullmod) => [hullmod.hullmod_version_id, hullmod]),
     );
 
-    const shipBuiltInVids = builtInHullmods.map(([, vid]) => vid);
+    const shipBuiltInVids = builtInHullmods;
     const installedVids = Object.keys(hullmods).map(Number);
 
     const installedQuery = useInstalledHullmodsQuery([

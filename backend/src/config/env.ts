@@ -1,5 +1,9 @@
+import 'dotenv/config';
+
 import path from 'path';
+
 import { z } from 'zod';
+
 import { logger } from '../utils/logger.ts';
 
 const envSchema = z.object({

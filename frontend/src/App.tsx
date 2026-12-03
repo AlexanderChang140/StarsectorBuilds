@@ -1,11 +1,11 @@
 import { BrowserRouter, Routes, Route } from 'react-router';
 
-import Layout from '@/components/layout/Layout.tsx';
+import Layout from '@/components/Layout/Layout';
 import { AuthProvider } from '@/modules/auth/AuthProvider.tsx';
 import Auth from '@/modules/auth/pages/Auth.tsx';
 import { NewBuild } from '@/modules/builds/pages/NewBuild.tsx';
 import HullmodTable from '@/modules/hullmods/pages/HullmodTable.tsx';
-import ShipDisplay from '@/modules/ships/pages/ShipDisplay.tsx';
+import { ShipCodex } from '@/modules/ships/pages/ShipCodex';
 import ShipTable from '@/modules/ships/pages/ShipTable.tsx';
 import WeaponDisplay from '@/modules/weapons/pages/WeaponDisplay.tsx';
 import { WeaponTable } from '@/modules/weapons/pages/WeaponTable.tsx';
@@ -24,6 +24,7 @@ function App() {
                 <Routes>
                     <Route element={<Layout />}>
                         <Route path="/" element={<Home />} />
+                        <Route path="/home" element={<Home />} />
                         <Route path="/auth" element={<Auth />} />
 
                         {/* Weapons */}
@@ -37,18 +38,16 @@ function App() {
                             element={<WeaponDisplay />}
                         />
 
+                        {/* Hullmods */}
                         <Route path="/hullmods" element={<HullmodTable />} />
                         <Route path="/hullmods/:id" element={TODO} />
 
                         {/* Ships */}
                         <Route path="/ships" element={<ShipTable />} />
-                        <Route
-                            path="/ships/:shipId"
-                            element={<ShipDisplay />}
-                        />
+                        <Route path="/ships/:shipId" element={<ShipCodex />} />
                         <Route
                             path="/ships/:shipId/:versionId"
-                            element={<ShipDisplay />}
+                            element={<ShipCodex />}
                         />
 
                         {/* Builds */}

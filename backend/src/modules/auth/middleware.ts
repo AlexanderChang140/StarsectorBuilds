@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 
 import { validateSession } from './service.ts';
-import { asyncHandler } from '../../server/asyncHandler.ts';
 import { UnauthorizedError } from '../../server/error.ts';
+import { asyncHandler } from '../../server/middleware/asyncHandler.ts';
 
 type Session = { userId: number; token: string };
 type User = { username: string };

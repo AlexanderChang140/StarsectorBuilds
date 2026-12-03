@@ -5,6 +5,10 @@ import {
     WeaponVersionFullSchema,
 } from '@starsector-builds/shared/weapons/schema';
 
+import { ROW_LIMIT } from '../../config/database.ts';
+import { pool } from '../../db/client.ts';
+import { createLimitClause } from '../../db/fragments/limit.ts';
+import { createSelectClause } from '../../db/fragments/select.ts';
 import { makeInsertReturn } from '../../db/helpers/insert.ts';
 import {
     makeSelectCodeIdRecord,
@@ -15,6 +19,7 @@ import {
 } from '../../db/helpers/select.ts';
 import type { WeaponVersionsFullRow } from '../../db/tables.ts';
 import type { Options, Selection } from '../../db/types.ts';
+import { NotFoundError } from '../../server/error.ts';
 import {
     sanitizeFilter,
     sanitizeOrder,
@@ -32,119 +37,121 @@ export async function fetchWeaponVersions<
     const safeOptions: Options<WeaponVersionsFullRow> = {
         filter: sanitizeFilter(options.filter, WEAPON_VERSION_FULL_KEYS),
         order: sanitizeOrder(options.order),
-        limit: sanitizeLimit(options.limit, 20),
+        limit: sanitizeLimit(options.limit, ROW_LIMIT),
         offset: sanitizeOffset(options.offset),
         client: options.client,
     };
 
-    const result = await getWeaponVersionsFullWithCount(selection, safeOptions);
-
-    return result;
-}
-
-export async function fetchLatestWeaponVersionById<
-    TSelection extends Selection<WeaponVersionsFullRow>,
->(
-    weaponVersionId: number,
-    selection: TSelection,
-    options?: Options<WeaponVersionsFullRow>,
-): Promise<Projection<WeaponVersionFull, TSelection> | null> {
-    const safeOptions: Options<WeaponVersionsFullRow> = {
-        filter: {
-            weapon_version_id: { values: [weaponVersionId] },
-        },
-        order: [
-            { field: 'major', order: 'DESC' },
-            { field: 'minor', order: 'DESC' },
-            { field: 'patch', order: 'DESC' },
-        ],
-        limit: 1,
-        client: options?.client,
-    };
-
-    const result = await getWeaponVersionsFull(selection, safeOptions);
-
-    return result[0] ?? null;
-}
-
-export async function fetchWeaponVersionsById<
-    TSelection extends Selection<WeaponVersionsFullRow>,
->(
-    weaponId: number,
-    selection: TSelection,
-    options?: Options<WeaponVersionsFullRow>,
-): Promise<PaginatedResult<Projection<WeaponVersionFull, TSelection>>> {
-    const safeOptions: Options<WeaponVersionsFullRow> = {
-        filter: {
-            ...sanitizeFilter(options?.filter, WEAPON_VERSION_FULL_KEYS),
-            weapon_id: { values: [weaponId] },
-        },
-        order: sanitizeOrder(options?.order),
-        limit: sanitizeLimit(options?.limit, 20),
-        offset: sanitizeOffset(options?.offset),
-        client: options?.client,
-    };
-
-    const result = await getWeaponVersionsFullWithCount(selection, safeOptions);
-
-    return result;
-}
-
-export async function fetchWeaponVersionById<
-    TSelection extends Selection<WeaponVersionsFullRow>,
->(
-    weaponVersionId: number,
-    selection: TSelection,
-    options?: Options<WeaponVersionsFullRow>,
-): Promise<Projection<WeaponVersionFull, TSelection> | null> {
-    const safeOptions: Options<WeaponVersionsFullRow> = {
-        filter: {
-            weapon_version_id: { values: [weaponVersionId] },
-        },
-        limit: 1,
-        client: options?.client,
-    };
-
-    const result = await getWeaponVersionsFull(selection, safeOptions);
-
-    return result[0] ?? null;
-}
-
-export async function getWeaponVersionsFull<
-    TSelection extends Selection<WeaponVersionsFullRow>,
->(selection: TSelection, options?: Options<WeaponVersionsFullRow>) {
-    const result = await select('weapon_versions_full', selection, options);
-    const parsed = parseProjectionArray(
-        result,
-        selection,
-        WeaponVersionFullSchema,
-    );
-    return parsed;
-}
-
-export async function getWeaponVersionsFullWithCount<
-    TSelection extends Selection<WeaponVersionsFullRow>,
->(selection: TSelection, options?: Options<WeaponVersionsFullRow>) {
     const result = await selectWithCount(
         'weapon_versions_full',
         selection,
-        options,
+        safeOptions,
     );
     const parsed = parseProjectionArray(
         result.rows,
         selection,
         WeaponVersionFullSchema,
     );
+
     return { rows: parsed, total: result.total };
 }
 
-export const getWeaponId = makeSelectOne('weapons', ['id']);
+export async function fetchWeaponVersion<
+    TSelection extends Selection<WeaponVersionsFullRow>,
+>(selection: TSelection, options?: Options<WeaponVersionsFullRow>) {
+    const safeOptions: Options<WeaponVersionsFullRow> = {
+        filter: sanitizeFilter(options?.filter, WEAPON_VERSION_FULL_KEYS),
+        order: sanitizeOrder(options?.order),
+        limit: 1,
+        client: options?.client,
+    };
 
-export const getWeaponTypes = makeSelectCodeIdRecord('weapon_types');
+    const result = await select('weapon_versions_full', selection, safeOptions);
+    const parsed = parseProjectionArray(
+        result,
+        selection,
+        WeaponVersionFullSchema,
+    );
+    const data = parsed[0];
 
-export const getWeaponSizes = makeSelectCodeIdRecord('weapon_sizes');
+    if (data == null) {
+        throw new NotFoundError('No weapon version found');
+    }
 
-export const getDamageTypes = makeSelectCodeIdRecord('damage_types');
+    return data;
+}
+
+export async function fetchResolvedWeaponVersionsFull<
+    TSelection extends Selection<WeaponVersionsFullRow>,
+>({
+    selection,
+    weaponIds,
+    modVersionIds = [],
+    options,
+}: {
+    selection: TSelection;
+    weaponIds: number[];
+    modVersionIds?: number[];
+    options?: Options<WeaponVersionsFullRow>;
+}) {
+    const uniqueWeaponIds = Array.from(new Set(weaponIds));
+    const uniqueModVersionIds = Array.from(new Set(modVersionIds));
+
+    if (uniqueWeaponIds.length === 0) {
+        return [];
+    }
+
+    const selectClause = createSelectClause(selection);
+    const limitClause = createLimitClause(ROW_LIMIT);
+    const query = `
+        WITH target_weapons AS (
+            SELECT DISTINCT unnest($1::int[]) AS weapon_id
+        ),
+        preferred_mods AS (
+            SELECT DISTINCT unnest($2::int[]) AS mod_version_id
+        ),
+        ranked_versions AS (
+            SELECT
+                wvf.*,
+                ROW_NUMBER() OVER (
+                    PARTITION BY wvf.weapon_id
+                    ORDER BY
+                        CASE WHEN pm.mod_version_id IS NOT NULL THEN 0 ELSE 1 END,
+                        wvf.major DESC,
+                        wvf.minor DESC,
+                        wvf.patch DESC,
+                        wvf.weapon_version_id DESC
+                ) AS rn
+            FROM weapon_versions_full wvf
+            JOIN target_weapons tw ON tw.weapon_id = wvf.weapon_id
+            LEFT JOIN preferred_mods pm ON pm.mod_version_id = wvf.mod_version_id
+        )
+        ${selectClause}
+        FROM ranked_versions
+        WHERE rn = 1
+        ${limitClause};`;
+
+    const executor = options?.client ?? pool;
+    const result = await executor.query<
+        Projection<WeaponVersionsFullRow, TSelection>
+    >(query, [uniqueWeaponIds, uniqueModVersionIds]);
+
+    const parsed = parseProjectionArray(
+        result.rows,
+        selection,
+        WeaponVersionFullSchema,
+    );
+
+    return parsed;
+}
+
+export const selectWeaponId = makeSelectOne('weapons', ['id']);
+
+export const selectWeaponTypes = makeSelectCodeIdRecord('weapon_types');
+
+export const selectWeaponSizes = makeSelectCodeIdRecord('weapon_sizes');
+
+export const selectDamageTypes = makeSelectCodeIdRecord('damage_types');
 
 export const insertWeapon = makeInsertReturn('weapons', ['mod_id', 'code']);
 

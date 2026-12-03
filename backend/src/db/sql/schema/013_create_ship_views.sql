@@ -22,20 +22,18 @@ ship_built_in_hullmods AS (
 ship_built_in_weapons AS (
     SELECT
         sv.id AS ship_version_id,
-        COALESCE(array_agg(ARRAY[sws.id, wv.id]) FILTER (WHERE sws.id IS NOT NULL AND wv.id IS NOT NULL), '{}') AS built_in_weapons
+        COALESCE(array_agg(ARRAY[sws.id, bi.weapon_id]) FILTER (WHERE sws.id IS NOT NULL AND bi.bi.weapon_id IS NOT NULL), '{}') AS built_in_weapons
     FROM ship_versions sv
     LEFT JOIN built_in_weapons bi ON sv.ship_instance_id = bi.ship_instance_id
     LEFT JOIN ship_weapon_slots sws ON bi.ship_instance_id = sws.ship_instance_id AND bi.slot_code = sws.code
-    LEFT JOIN weapon_versions wv ON bi.weapon_id = wv.weapon_id
     GROUP BY sv.id
 ),
 ship_built_in_wings AS (
     SELECT
         sv.id AS ship_version_id,
-        COALESCE(array_agg(ARRAY[wv.id, bi.num_wings]) FILTER (WHERE wv.id IS NOT NULL), '{}') AS built_in_wings
+        COALESCE(array_agg(ARRAY[bi.ship_id, bi.num_wings]) FILTER (WHERE bi.ship_id IS NOT NULL), '{}') AS built_in_wings
     FROM ship_versions sv
     LEFT JOIN built_in_wings bi ON sv.ship_instance_id = bi.ship_instance_id
-    LEFT JOIN wing_versions wv ON bi.ship_id = wv.ship_id AND wv.mod_version_id = sv.mod_version_id
     GROUP BY sv.id
 )
 SELECT
@@ -96,6 +94,7 @@ SELECT
     sls.cr_deployment_cost,
     sls.peak_cr_sec,
     sls.cr_loss_per_sec,
+    sls.deployment_cost,
 
     sst.arc AS shield_arc,
     sst.upkeep AS shield_upkeep,
