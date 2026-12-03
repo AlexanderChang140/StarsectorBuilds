@@ -145,10 +145,9 @@ export function makeSelectOne<
     TTable extends keyof Table,
     TSelection extends Selection<SelectableRow<Table[TTable]>>,
 >(table: TTable, selection: TSelection) {
-    return async (options?: {
-        where?: Filter<Table[TTable]>;
-        client?: PoolClient;
-    }) => selectOne(table, selection, options);
+    return async (
+        options?: Pick<Options<Table[TTable]>, 'filter' | 'client'>,
+    ) => selectOne(table, selection, options);
 }
 
 export async function selectExists<TTable extends keyof Table>(

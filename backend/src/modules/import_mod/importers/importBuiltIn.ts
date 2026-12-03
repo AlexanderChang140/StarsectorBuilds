@@ -36,7 +36,7 @@ export async function importBuiltIn(
                 builtIn.preparedBuiltInWeapons,
             )) {
                 const weapon = await selectWeaponId({
-                    where: createKeyedFilter('code', weaponCode),
+                    filter: createKeyedFilter('code', weaponCode),
                     client,
                 });
 
@@ -57,7 +57,7 @@ export async function importBuiltIn(
 
             for (const hullmodCode of builtIn.preparedBuiltInHullmods) {
                 const hullmod = await getHullmodId({
-                    where: createKeyedFilter('code', hullmodCode),
+                    filter: createKeyedFilter('code', hullmodCode),
                     client,
                 });
 
@@ -86,7 +86,7 @@ export async function importBuiltIn(
                 );
 
                 const wing = await selectShipId({
-                    where: {
+                    filter: {
                         ...createKeyedFilter('code', wingShipCode),
                         ...createKeyedFilter('mod_id', modInfo.modId),
                     },
