@@ -48,7 +48,7 @@ export async function fetchWingVersionsFull(
         WingVersionFullSchema,
     );
 
-    return { rows, total: result.rows };
+    return { rows, total: result.total };
 }
 
 export async function fetchWingVersionFull(
