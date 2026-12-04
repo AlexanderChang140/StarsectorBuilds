@@ -9,6 +9,7 @@ import authRouter from '../modules/auth/routes.ts';
 import buildsRouter from '../modules/builds/routes.ts';
 import hullmodsRouter from '../modules/hullmods/routes.ts';
 import modsRouter from '../modules/mods/routes.ts';
+import shipSystemsRouter from '../modules/ship_systems/routes.ts';
 import shipsRouter from '../modules/ships/routes.ts';
 import weaponsRouter from '../modules/weapons/routes.ts';
 import wingsRouter from '../modules/wings/routes.ts';
@@ -35,6 +36,7 @@ export function createApp() {
     app.use('/api', hullmodsRouter);
     app.use('/api', shipsRouter);
     app.use('/api', buildsRouter);
+    app.use('/api', shipSystemsRouter);
 
     app.use(errorHandler);
 

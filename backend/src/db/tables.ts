@@ -48,6 +48,7 @@ export type Table = {
     ship_system_descs: ShipSystemDescsRow;
     ship_system_instances: ShipSystemInstancesRow;
     ship_system_versions: ShipSystemVersionsRow;
+    ship_system_versions_full: ShipSystemVersionsFullRow;
     ship_systems: ShipSystemsRow;
     ship_tag_junction: ShipTagJunctionRow;
     ship_tags: ShipTagsRow;
@@ -133,6 +134,7 @@ export type ShipSystemDataRow = DB['ship_system_data'];
 export type ShipSystemDescsRow = DB['ship_system_descs'];
 export type ShipSystemInstancesRow = DB['ship_system_instances'];
 export type ShipSystemVersionsRow = DB['ship_system_versions'];
+export type ShipSystemVersionsFullRow = DB['ship_system_versions_full'];
 export type ShipSystemsRow = DB['ship_systems'];
 export type ShipTagJunctionRow = DB['ship_tag_junction'];
 export type ShipTagsRow = DB['ship_tags'];

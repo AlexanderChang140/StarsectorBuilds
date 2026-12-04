@@ -9,6 +9,11 @@ export type ShipSubRoute =
     | `ship-versions/${number}`
     | `ship-versions/${number}/slots`;
 
+export type ShipSystemRoute = `${ShipSystemSubRoute}`;
+export type ShipSystemSubRoute =
+    | `ship-systems/${number}`
+    | `ship-systems/${number}/latest`;
+
 export type WeaponRoute = `${WeaponSubRoute}`;
 
 export type WeaponSubRoute =
@@ -36,6 +41,7 @@ export type ApiEndpoint =
     | '/api/validate'
     | `/api/${ModRoute}`
     | `/api/${ShipRoute}`
+    | `/api/${ShipSystemRoute}`
     | `/api/${WeaponRoute}`
     | `/api/${WingRoute}`
     | `/api/${HullmodRoute}`

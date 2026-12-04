@@ -3,6 +3,10 @@ import {
     type HullmodVersionFull,
 } from '@starsector-builds/shared/hullmods/types';
 import {
+    SHIP_SYSTEM_VERSION_FULL_KEYS,
+    type ShipSystemVersionFull,
+} from '@starsector-builds/shared/ship_systems/schema';
+import {
     SHIP_VERSION_FULL_KEYS,
     SHIP_WEAPON_SLOT_FULL_KEYS,
     type ShipVersionFull,
@@ -53,6 +57,17 @@ export function useShipData({
 
     const ship = hasVersionId ? shipVersionQuery : shipLatestQuery;
 
+    const system = useApiQuery<ShipSystemVersionFull>({
+        endpoint:
+            ship.data?.ship_system_id != null
+                ? `/api/ship-systems/${ship.data.ship_system_id}/latest`
+                : null,
+        params: { fields: buildFields(SHIP_SYSTEM_VERSION_FULL_KEYS) },
+        resourceKey: 'ship-systems',
+        scope: 'item',
+        isEnabled: ship.data?.ship_system_id != null,
+    });
+
     const builtInWeaponIds =
         ship.data?.built_in_weapons.map(([, id]) => id) ?? [];
     const builtInWingIds = ship.data?.built_in_wings.map(([id]) => id) ?? [];
@@ -84,7 +99,10 @@ export function useShipData({
         },
         resourceKey: 'weapon-versions',
         scope: 'resolve',
-        isEnabled: ship.data != null && builtInWeaponIds.length > 0,
+        isEnabled:
+            ship.data != null &&
+            builtInWeaponIds.length > 0 &&
+            modVids.length > 0,
     });
 
     const wings = useApiQuery<WingVersionFull[]>({
@@ -98,7 +116,10 @@ export function useShipData({
         },
         resourceKey: 'wing-versions',
         scope: 'resolve',
-        isEnabled: ship.data != null && builtInWingIds.length > 0,
+        isEnabled:
+            ship.data != null &&
+            builtInWingIds.length > 0 &&
+            modVids.length > 0,
     });
 
     const hullmods = useApiQuery<HullmodVersionFull[]>({
@@ -112,11 +133,15 @@ export function useShipData({
         },
         resourceKey: 'hullmod-versions',
         scope: 'resolve',
-        isEnabled: ship.data != null && builtInHullmodIds.length > 0,
+        isEnabled:
+            ship.data != null &&
+            builtInHullmodIds.length > 0 &&
+            modVids.length > 0,
     });
 
     return {
         ship,
+        system,
         slots,
         weapons,
         wings,

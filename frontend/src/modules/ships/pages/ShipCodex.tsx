@@ -25,7 +25,7 @@ export function ShipCodex() {
     const shipId = parseIntOrNull(rawShipId);
     const shipVid = parseIntOrNull(rawShipVid);
 
-    const { ship, slots, weapons, wings, hullmods } = useShipData({
+    const { ship, system, slots, weapons, wings, hullmods } = useShipData({
         shipVid,
         shipId,
     });
@@ -89,9 +89,12 @@ export function ShipCodex() {
                             label="System:"
                             value={
                                 <>
-                                    <div>{'System Name'}</div>
+                                    <div>
+                                        {system.data?.display_name ?? '-'}
+                                    </div>
                                     <div className={styles.text}>
-                                        {'System description'}
+                                        {system.data?.text3 ??
+                                            'No description found'}
                                     </div>
                                 </>
                             }

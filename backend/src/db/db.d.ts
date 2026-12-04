@@ -447,6 +447,25 @@ export interface ShipSystemVersions {
   ship_system_instance_id: number;
 }
 
+export interface ShipSystemVersionsFull {
+  data_hash: string | null;
+  display_name: string | null;
+  major: number | null;
+  minor: number | null;
+  mod_id: number | null;
+  mod_name: string | null;
+  mod_version_id: number | null;
+  patch: string | null;
+  ship_system_code: string | null;
+  ship_system_id: number | null;
+  ship_system_image_file_path: string | null;
+  ship_system_instance_id: number | null;
+  ship_system_version_id: number | null;
+  text1: string | null;
+  text2: string | null;
+  text3: string | null;
+}
+
 export interface ShipTagJunction {
   ship_instance_id: number;
   tag_id: number;
@@ -902,6 +921,7 @@ export interface DB {
   ship_system_descs: ShipSystemDescs;
   ship_system_instances: ShipSystemInstances;
   ship_system_versions: ShipSystemVersions;
+  ship_system_versions_full: ShipSystemVersionsFull;
   ship_systems: ShipSystems;
   ship_tag_junction: ShipTagJunction;
   ship_tags: ShipTags;
