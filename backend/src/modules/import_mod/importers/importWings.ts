@@ -39,7 +39,6 @@ export async function importWings(
 
     for (const [code, wing] of Object.entries(preparedFullWings)) {
         try {
-            console.log('!');
             const shipId = (
                 await selectShipId({
                     filter: {
