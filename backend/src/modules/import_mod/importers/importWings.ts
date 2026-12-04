@@ -42,7 +42,7 @@ export async function importWings(
             console.log('!');
             const shipId = (
                 await selectShipId({
-                    where: {
+                    filter: {
                         mod_id: createFilterCondition(modInfo.modId),
                         code: createFilterCondition(code),
                     },
@@ -102,7 +102,7 @@ export async function importWings(
                 )) {
                     const weaponId = (
                         await selectWeaponId({
-                            where: createKeyedFilter('code', weapon),
+                            filter: createKeyedFilter('code', weapon),
                             client,
                         })
                     )?.id;
