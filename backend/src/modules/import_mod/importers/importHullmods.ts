@@ -13,10 +13,10 @@ import {
     insertHullmodUiTag,
     insertHullmodUiTagJunction,
 } from '../../hullmods/service.ts';
-import type { PreparedFullHullmod } from '../../hullmods/types.ts';
 import { insertImage } from '../../images/service.ts';
 import type { PreparedImage } from '../../images/types.ts';
 import { buildImage } from '../parsers/imageParser.ts';
+import type { PreparedFullHullmod } from '../types/hullmods.ts';
 
 export async function importHullmods(
     modInfo: ModInfo,

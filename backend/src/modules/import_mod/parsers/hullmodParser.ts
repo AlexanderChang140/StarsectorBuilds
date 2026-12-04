@@ -4,11 +4,11 @@ import path from 'path';
 import { parse } from 'csv';
 
 import { prepareImage } from './imageParser.ts';
+import type { PreparedImage } from '../../images/types.ts';
 import type {
     PreparedFullHullmod,
     PreparedHullmodData,
-} from '../../hullmods/types.ts';
-import type { PreparedImage } from '../../images/types.ts';
+} from '../types/hullmods.ts';
 import {
     convertBoolean,
     convertInteger,

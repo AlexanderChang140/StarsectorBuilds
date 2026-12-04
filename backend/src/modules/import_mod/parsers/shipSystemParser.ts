@@ -9,7 +9,7 @@ import type {
     PreparedFullShipSystem,
     PreparedShipSystemData,
     PreparedShipSystemDesc,
-} from '../../ship_systems/types.ts';
+} from '../types/ship_systems.ts';
 import { convertString } from '../util/convert.ts';
 import { combineHash, hashRecord } from '../util/hash.ts';
 

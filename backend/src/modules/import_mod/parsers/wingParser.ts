@@ -7,8 +7,8 @@ import fg from 'fast-glob';
 import { parse as jparse } from 'jsonc-parser';
 
 import { assertDefined } from "../../../utils/assert.ts";
-import type { PreparedFullWing, PreparedWingData } from '../../wings/types.ts';
 import { isWingFormation, isWingRole } from '../../wings/utils/validate.ts';
+import type { PreparedFullWing, PreparedWingData } from '../types/wings.ts';
 import {
     convertArray,
     convertInteger,

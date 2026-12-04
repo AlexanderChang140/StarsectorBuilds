@@ -8,6 +8,11 @@ import { parse as jparse } from 'jsonc-parser';
 import { prepareImage } from './imageParser.ts';
 import { allValuesNull } from '../../../utils/helpers.ts';
 import type { PreparedImage } from '../../images/types.ts';
+import {
+    isDamageType,
+    isWeaponSize,
+    isWeaponType,
+} from '../../weapons/utils/validate.ts';
 import type {
     PreparedAmmoWeapon,
     PreparedBeamWeapon,
@@ -17,12 +22,7 @@ import type {
     PreparedWeaponSpecs,
     PreparedWeaponStats,
     PreparedWeaponText,
-} from '../../weapons/types.ts';
-import {
-    isDamageType,
-    isWeaponSize,
-    isWeaponType,
-} from '../../weapons/utils/validate.ts';
+} from '../types/weapons.ts';
 import {
     convertArray,
     convertBoolean,

@@ -21,7 +21,7 @@ import {
     insertWingWeapon,
     insertWingWeaponGroup,
 } from '../../wings/service.ts';
-import type { PreparedFullWing } from '../../wings/types.ts';
+import type { PreparedFullWing } from '../types/wings.ts';
 
 export async function importWings(
     modInfo: ModInfo,
@@ -39,7 +39,7 @@ export async function importWings(
 
     for (const [code, wing] of Object.entries(preparedFullWings)) {
         try {
-            console.log('!')
+            console.log('!');
             const shipId = (
                 await selectShipId({
                     where: {

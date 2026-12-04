@@ -11,8 +11,8 @@ import {
     insertShipSystemInstance,
     insertShipSystemVersion,
 } from '../../ship_systems/service.ts';
-import type { PreparedFullShipSystem } from '../../ship_systems/types.ts';
 import { buildImage } from '../parsers/imageParser.ts';
+import type { PreparedFullShipSystem } from '../types/ship_systems.ts';
 
 export async function importShipSystem(
     modInfo: ModInfo,

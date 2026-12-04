@@ -3,9 +3,9 @@ import path from 'path';
 
 import { parse } from 'csv';
 
-import type { PreparedShipSystemDesc } from '../../ship_systems/types.ts';
-import type { PreparedWeaponDesc } from '../../weapons/types.ts';
+import type { PreparedShipSystemDesc } from '../types/ship_systems.ts';
 import type { PreparedShipDesc } from '../types/ships.ts';
+import type { PreparedWeaponDesc } from '../types/weapons.ts';
 import { convertString } from '../util/convert.ts';
 
 type DescriptionRecord = {
@@ -69,7 +69,7 @@ export async function parseDescriptions(
                     break;
             }
         }
-        console.log('Descs:',preparedShipSystemDescs)
+
         return {
             preparedWeaponDescs,
             preparedShipSystemDescs,
