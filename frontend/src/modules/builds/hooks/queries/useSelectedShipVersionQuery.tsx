@@ -12,10 +12,10 @@ export function useSelectedShipVersionQuery(
         ShipVersionFull,
         typeof SELECTED_SHIP_VERSION_KEYS
     >({
-        queryKey: 'selectedShipVersion',
-        versionId: selectedVersion,
-        versionIdKey: 'ship_version_id',
-        versionKeys: SELECTED_SHIP_VERSION_KEYS,
-        versionEndpoint: shipId ? `/api/ships/${shipId}/versions` : null,
+        resourceKey: 'selectedShipVersion',
+        id: selectedVersion,
+        idKey: 'ship_version_id',
+        keys: SELECTED_SHIP_VERSION_KEYS,
+        endpoint: shipId ? `/api/ships/${shipId}/versions` : null,
     });
 }

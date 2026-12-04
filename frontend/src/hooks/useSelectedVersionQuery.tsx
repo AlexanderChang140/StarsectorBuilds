@@ -1,8 +1,7 @@
-import type { ApiResponse, Projection } from '@starsector-builds/shared/types';
-import { useQuery } from '@tanstack/react-query';
+import type { Projection } from '@starsector-builds/shared/types';
 
-import { buildApiRequest, buildFields } from '@/api/apiRequestBuilder';
-import fetchSafe from '@/api/fetchSafe';
+import { buildFields } from '@/api/apiRequestBuilder';
+import { useApiQuery } from '@/api/hooks/useApiQuery';
 import type { ApiEndpoint, ControlParams } from '@/api/types';
 
 type VersionData = {
@@ -15,26 +14,26 @@ interface UseSelectedVersionQueryProps<
     TData extends VersionData,
     TKeys extends (keyof TData)[],
 > {
-    queryKey: string;
-    versionId: number | undefined | null;
-    versionIdKey: TKeys[number];
-    versionKeys: TKeys;
-    versionEndpoint: ApiEndpoint | null;
+    resourceKey: string;
+    id: number | undefined | null;
+    idKey: TKeys[number];
+    keys: TKeys;
+    endpoint: ApiEndpoint | null;
 }
 
 export default function useSelectedVersionQuery<
     TData extends VersionData,
     TKeys extends (keyof TData)[],
 >({
-    queryKey,
-    versionId,
-    versionIdKey,
-    versionKeys,
-    versionEndpoint,
+    resourceKey,
+    id,
+    idKey,
+    keys,
+    endpoint,
 }: UseSelectedVersionQueryProps<TData, TKeys>) {
     const options: Partial<ControlParams> =
-        versionId != null
-            ? { filter: { [versionIdKey]: { values: [versionId] } } }
+        id != null
+            ? { filter: { [idKey]: { values: [id] } } }
             : {
                   sort: [
                       ['major', 'ASC'],
@@ -44,26 +43,15 @@ export default function useSelectedVersionQuery<
                   limit: 1,
               };
 
-    const versionRequest = buildApiRequest({
-        endpoint: versionEndpoint,
+    const query = useApiQuery<Projection<TData, typeof keys>[]>({
+        endpoint: endpoint,
         params: {
-            fields: buildFields(versionKeys),
+            fields: buildFields(keys),
             ...options,
         },
+        resourceKey,
+        isEnabled: id != null,
     });
 
-    const versionKey = versionId !== null ? versionId : 'latest';
-    const versionQuery = useQuery({
-        queryKey: [queryKey, versionKey],
-        queryFn: async () => {
-            const res =
-                await fetchSafe<
-                    ApiResponse<Projection<TData, typeof versionKeys>[]>
-                >(versionRequest);
-            return res.data[0] ?? null;
-        },
-        enabled: versionEndpoint != null,
-    });
-
-    return versionQuery;
+    return { ...query, data: query.data?.[0] };
 }

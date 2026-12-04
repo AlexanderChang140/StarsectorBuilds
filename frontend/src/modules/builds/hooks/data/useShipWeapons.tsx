@@ -22,8 +22,8 @@ export function useShipWeapons({
     pageIndex,
 }: UseShipWeaponsProps) {
     const query = useWeaponsQuery(modVersions, activeSlot, pageIndex);
-    const data = query.data?.data ?? [];
-    const total = query.data?.meta.total ?? 0;
+    const data = query.data;
+    const total = query.total;
     const record = Object.fromEntries(
         data.map((w) => [w.weapon_version_id, w]),
     );
@@ -35,7 +35,7 @@ export function useShipWeapons({
         ...installedVids,
         ...builtInVids,
     ]);
-    const installedData = installedQuery.data?.data ?? [];
+    const installedData = installedQuery.data;
     const installedRecord = Object.fromEntries(
         installedData.map((w) => [w.weapon_version_id, w]),
     );

@@ -1,9 +1,10 @@
-import type { PaginatedResponse, Projection } from '@starsector-builds/shared/types';
+import type {
+    Projection,
+} from '@starsector-builds/shared/types';
 import type { WingVersionFull } from '@starsector-builds/shared/wings/schema';
-import { useQuery } from '@tanstack/react-query';
 
-import { buildApiRequest, buildFields } from '@/api/apiRequestBuilder';
-import fetchSafe from '@/api/fetchSafe';
+import { buildFields } from '@/api/apiRequestBuilder';
+import { usePaginatedQuery } from '@/api/hooks/usePaginatedQuery';
 import type { Sort } from '@/api/types';
 
 import { WING_KEYS } from '../../constants/keys';
@@ -19,7 +20,7 @@ export default function useWingsQuery(
 
     const sort: Sort<(typeof WING_KEYS)[number]>[] = [['op_cost', 'DESC']];
 
-    const wingsRequest = buildApiRequest({
+    return usePaginatedQuery<Projection<WingVersionFull, typeof WING_KEYS>>({
         endpoint: '/api/wing-versions',
         params: {
             fields: buildFields(WING_KEYS),
@@ -32,15 +33,9 @@ export default function useWingsQuery(
             limit,
             offset: pageIndex * limit,
         },
-    });
-
-    return useQuery({
-        queryKey: ['buildWings', wingsRequest],
-        queryFn: () =>
-            fetchSafe<
-                PaginatedResponse<Projection<WingVersionFull, typeof WING_KEYS>>
-            >(wingsRequest),
-        enabled: modVersionIds.length > 0,
+        resourceKey: 'wing-versions',
+        scope: 'list',
+        isEnabled: modVersionIds.length > 0,
         placeholderData: (prev) =>
             modVersionIds.length > 0 ? prev : undefined,
     });

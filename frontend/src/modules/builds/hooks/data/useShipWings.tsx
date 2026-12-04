@@ -19,8 +19,8 @@ export function useShipWings({
     pageIndex,
 }: UseShipWingsProps) {
     const query = useWingsQuery(modVersions, pageIndex);
-    const data = query.data?.data ?? [];
-    const total = query.data?.meta.total ?? 0;
+    const data = query.data;
+    const total = query.total ?? 0;
     const record = Object.fromEntries(data.map((w) => [w.wing_version_id, w]));
 
     const builtInVids = builtInWings.map(([vid]) => vid);
@@ -30,7 +30,7 @@ export function useShipWings({
         ...installedVids,
         ...builtInVids,
     ]);
-    const installedData = installedQuery.data?.data ?? [];
+    const installedData = installedQuery.data ?? [];
     const installedRecord = Object.fromEntries(
         installedData.map((w) => [w.wing_version_id, w]),
     );

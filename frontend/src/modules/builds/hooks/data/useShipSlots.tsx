@@ -7,7 +7,7 @@ interface UseShipSlotsProps {
 
 export function useShipSlots({ shipData }: UseShipSlotsProps) {
     const query = useSlotsQuery(shipData.ship_version_id);
-    const data = query.data?.data ?? [];
+    const data = query.data ?? [];
     const record = Object.fromEntries(
         data.map((row) => [
             row.weapon_slot_id,

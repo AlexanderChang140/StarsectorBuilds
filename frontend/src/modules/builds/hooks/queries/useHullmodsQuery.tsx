@@ -1,12 +1,10 @@
 import type { HullmodVersionFull } from '@starsector-builds/shared/hullmods/types';
 import type {
-    PaginatedResponse,
     Projection,
 } from '@starsector-builds/shared/types';
-import { useQuery } from '@tanstack/react-query';
 
-import { buildApiRequest, buildFields } from '@/api/apiRequestBuilder';
-import fetchSafe from '@/api/fetchSafe';
+import { buildFields } from '@/api/apiRequestBuilder';
+import { usePaginatedQuery } from '@/api/hooks/usePaginatedQuery';
 
 import { HULLMOD_KEYS } from '../../constants/keys';
 import { QUERY_LIMIT } from '../../constants/query';
@@ -19,7 +17,9 @@ export default function useHullmodsQuery(
 ) {
     const limit = QUERY_LIMIT;
 
-    const hullmodsRequest = buildApiRequest({
+    return usePaginatedQuery<
+        Projection<HullmodVersionFull, typeof HULLMOD_KEYS>
+    >({
         endpoint: '/api/hullmod-versions',
         params: {
             fields: buildFields(HULLMOD_KEYS),
@@ -32,17 +32,8 @@ export default function useHullmodsQuery(
             limit,
             offset: pageIndex * limit,
         },
-    });
-
-    return useQuery({
-        queryKey: ['buildHullmods', hullmodsRequest],
-        queryFn: () =>
-            fetchSafe<
-                PaginatedResponse<
-                    Projection<HullmodVersionFull, typeof HULLMOD_KEYS>
-                >
-            >(hullmodsRequest),
-        enabled: modVersionIds.length > 0,
+        resourceKey: 'hullmod-versions',
+        isEnabled: modVersionIds.length > 0,
         placeholderData: (prev) =>
             modVersionIds.length > 0 ? prev : undefined,
     });

@@ -5,12 +5,20 @@ import { buildApiRequest, normalizeQueryParams } from '../apiRequestBuilder';
 import fetchSafe from '../fetchSafe';
 import type { ApiEndpoint, ControlParams } from '../types';
 
-interface UsePaginatedQueryProps {
+type PlaceholderDataOption<TData> =
+    | TData
+    | ((
+          previousData: TData | undefined,
+          previousQuery: unknown,
+      ) => TData | undefined);
+
+interface UsePaginatedQueryProps<T> {
     endpoint: ApiEndpoint;
     params: Partial<ControlParams>;
     resourceKey: string;
     scope?: string;
     isEnabled?: boolean;
+    placeholderData?: PlaceholderDataOption<PaginatedResponse<T>>;
 }
 
 export function usePaginatedQuery<T>({
@@ -19,7 +27,8 @@ export function usePaginatedQuery<T>({
     resourceKey,
     scope = 'paginated',
     isEnabled = true,
-}: UsePaginatedQueryProps) {
+    placeholderData,
+}: UsePaginatedQueryProps<T>) {
     const request = buildApiRequest({
         endpoint,
         params,
@@ -29,6 +38,7 @@ export function usePaginatedQuery<T>({
         queryKey: [resourceKey, scope, key],
         queryFn: () => fetchSafe<PaginatedResponse<T>>(request),
         enabled: isEnabled,
+        placeholderData,
     });
 
     return {

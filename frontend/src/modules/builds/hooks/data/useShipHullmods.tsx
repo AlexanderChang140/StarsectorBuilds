@@ -15,8 +15,8 @@ export function useShipHullmods({
     pageIndex,
 }: UseShipHullmodsProps) {
     const hullmodsQuery = useHullmodsQuery(modVersions, pageIndex);
-    const data = hullmodsQuery.data?.data ?? [];
-    const total = hullmodsQuery.data?.meta.total ?? 0;
+    const data = hullmodsQuery.data;
+    const total = hullmodsQuery.total ?? 0;
     const record = Object.fromEntries(
         data.map((hullmod) => [hullmod.hullmod_version_id, hullmod]),
     );
@@ -28,7 +28,7 @@ export function useShipHullmods({
         ...installedVids,
         ...shipBuiltInVids,
     ]);
-    const installedData = installedQuery.data?.data ?? [];
+    const installedData = installedQuery.data;
     const installedRecord = Object.fromEntries(
         installedData.map((hullmod) => [hullmod.hullmod_version_id, hullmod]),
     );
