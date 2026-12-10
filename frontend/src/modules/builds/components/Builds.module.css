@@ -1,4 +1,9 @@
 .builds {
+    border: 1px solid white;
+}
+
+.listbox {
+    border: none;
 }
 
 .listbox-item {

@@ -5,6 +5,7 @@ import { ComboBox, Label, Input, Popover } from 'react-aria-components';
 import { ListBox, ListBoxItem } from '@/components/ListBox/ListBox';
 import type { ShipSize } from '@/types/ship';
 
+import { BuildForm } from './BuildForm';
 import { ShipCanvas } from './canvas/ShipCanvas';
 import { type Category, ListManager } from './list/ListManager';
 import { ShipName } from './misc/ShipName';
@@ -47,44 +48,49 @@ export function ShipBuilder({
 
     const {
         build,
-        addModVersion,
-        removeModVersion,
-        setTitle,
-        setContent,
+        modVersions,
+        stats,
         setVents,
         setCapacitors,
+        weapons: buildWeapons,
         addWeapon,
         removeWeapon,
+        wings: buildWings,
         addWing,
         removeWing,
+        hullmods: buildHullmods,
         addHullmod,
         removeHullmod,
         toggleBuiltInHullmod,
+        setTitle,
+        setDescription,
     } = useBuildState({
         modVid: shipData.mod_version_id,
         shipVid: shipVersionId,
         shipSize: shipData.ship_size,
     });
-    const { capacitors, vents } = build.stats;
+    const { capacitors, vents } = stats;
+
+    const buildModVersions = [...modVersions];
 
     const weapons = useShipWeapons({
-        modVersions: [...build.modVersions],
-        weapons: build.weapons,
+        modVersions: buildModVersions,
+        weapons: buildWeapons,
         builtInWeapons: shipData.built_in_weapons,
         activeSlot,
         pageIndex,
     });
 
     const wings = useShipWings({
-        modVersions: [...build.modVersions],
-        wings: build.wings,
+        modVersions: buildModVersions,
+        wings: buildWings,
         builtInWings: shipData.built_in_wings,
         pageIndex,
     });
 
     const hullmods = useShipHullmods({
-        modVersions: [...build.modVersions],
-        hullmods: build.hullmods,
+        modVersions: buildModVersions,
+        hullmods: buildHullmods,
         builtInHullmods: shipData.built_in_hullmods,
         pageIndex,
     });
@@ -277,28 +283,12 @@ export function ShipBuilder({
                     }}
                 />
             </div>
-            <form
-                className={styles.desc}
-                onSubmit={(e) => handleSubmitBuild(e)}
-            >
-                <div>
-                    <label htmlFor="title">Title</label>
-                    <input
-                        id="title"
-                        type="text"
-                        onChange={(e) => setTitle(e.target.value)}
-                    />
-                </div>
-                <div>
-                    <label htmlFor="description">Description</label>
-                    <textarea
-                        id="description"
-                        rows={4}
-                        onChange={(e) => setContent(e.target.value)}
-                    />
-                </div>
-                <button type="submit">Save</button>
-            </form>
+            <BuildForm
+                className={styles.form}
+                onSubmit={handleSubmitBuild}
+                onCommitTitle={setTitle}
+                onCommitDescription={setDescription}
+            />
         </div>
     );
 }

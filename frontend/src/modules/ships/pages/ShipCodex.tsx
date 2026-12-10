@@ -19,6 +19,7 @@ import { capitalize } from '@/utils/string';
 import styles from './ShipCodex.module.css';
 import { useShipData } from '../hooks/useShipData';
 import { getSensorStrength } from '../utils/sensor';
+import { Builds } from '@/modules/builds/components/Builds';
 
 export function ShipCodex() {
     const { shipId: rawShipId, versionId: rawShipVid } = useParams();
@@ -69,90 +70,105 @@ export function ShipCodex() {
     const weaponsDisplay = joinNodes(weaponNodes, ', ');
 
     return (
-        <div className={styles.codex}>
-            <div className={styles.title}>
-                <h1>{ship.data.display_name}</h1>
+        <div className={styles.pageCodex}>
+            <div className={styles.codex}>
+                <div className={styles.title}>
+                    <h2 className={styles.displayName}>
+                        {ship.data.display_name}
+                    </h2>
+
+                    <Link to={`/builds/new/${shipId}/${shipVid}`}>
+                        Create Build
+                    </Link>
+                </div>
                 <hr />
-                <Link to={`/builds/new/${shipId}/${shipVid}`}>
-                    Create Build
-                </Link>
-            </div>
-            <div className={styles.display}>
-                <div className={styles.stats}>
-                    <LogisticStats ship={ship.data} />
-                    <CombatStats ship={ship.data} />
-                </div>
-                <div className={styles.components}>
-                    <StatList className={styles.componentList}>
-                        <StatRow
-                            classNames={{ value: styles.componentValue }}
-                            label="System:"
-                            value={
-                                <>
-                                    <div>
-                                        {system.data?.display_name ?? '-'}
-                                    </div>
-                                    <div className={styles.text}>
-                                        {system.data?.text3 ??
-                                            'No description found'}
-                                    </div>
-                                </>
-                            }
-                        />
-                        <StatRow
-                            classNames={{
-                                value: clsx(styles.componentValue, styles.text),
-                            }}
-                            label="Mounts:"
-                            value={mountsDisplay}
-                            enabled={mountsDisplay.length > 0}
-                        />
-                        <StatRow
-                            classNames={{
-                                value: clsx(styles.componentValue, styles.text),
-                            }}
-                            label={'Armaments:'}
-                            value={weaponsDisplay}
-                            enabled={weaponsDisplay.length > 0}
-                        />
-                        <StatRow
-                            classNames={{
-                                value: clsx(styles.componentValue, styles.text),
-                            }}
-                            label="Hull mods:"
-                            value={hullmodsDisplay}
-                            enabled={hullmodsDisplay.length > 0}
-                        />
-                    </StatList>
-                </div>
-                <div className={styles.desc}>
-                    <InlineField
-                        classNames={{
-                            value: clsx(styles.designValue, styles.text1),
-                        }}
-                        label="Design type"
-                        value={ship.data.manufacturer}
-                    />
-                    <InlineField
-                        classNames={{
-                            value: clsx(styles.modValue, styles.text1),
-                        }}
-                        label="Mod"
-                        value={ship.data.mod_name}
-                    />
-                    {ship.data.text1 && <p>{ship.data.text1}</p>}
-                    {ship.data.text2 && <p>{ship.data.text2}</p>}
-                </div>
-                <div className={styles.sidebar}>
-                    <div className={styles.imageWrapper}>
-                        <img
-                            className={styles.img}
-                            src={imageUrl(ship.data.ship_image_file_path)}
-                        />
+                <div className={styles.display}>
+                    <div className={styles.stats}>
+                        <LogisticStats ship={ship.data} />
+                        <CombatStats ship={ship.data} />
                     </div>
-                    <SectionHeader title="Related entries" />
+                    <div className={styles.components}>
+                        <StatList className={styles.componentList}>
+                            <StatRow
+                                classNames={{ value: styles.componentValue }}
+                                label="System:"
+                                value={
+                                    <>
+                                        <div>
+                                            {system.data?.display_name ?? '-'}
+                                        </div>
+                                        <div className={styles.text}>
+                                            {system.data?.text3 ??
+                                                'No description found'}
+                                        </div>
+                                    </>
+                                }
+                            />
+                            <StatRow
+                                classNames={{
+                                    value: clsx(
+                                        styles.componentValue,
+                                        styles.text,
+                                    ),
+                                }}
+                                label="Mounts:"
+                                value={mountsDisplay}
+                                enabled={mountsDisplay.length > 0}
+                            />
+                            <StatRow
+                                classNames={{
+                                    value: clsx(
+                                        styles.componentValue,
+                                        styles.text,
+                                    ),
+                                }}
+                                label={'Armaments:'}
+                                value={weaponsDisplay}
+                                enabled={weaponsDisplay.length > 0}
+                            />
+                            <StatRow
+                                classNames={{
+                                    value: clsx(
+                                        styles.componentValue,
+                                        styles.text,
+                                    ),
+                                }}
+                                label="Hull mods:"
+                                value={hullmodsDisplay}
+                                enabled={hullmodsDisplay.length > 0}
+                            />
+                        </StatList>
+                    </div>
+                    <div className={styles.desc}>
+                        <InlineField
+                            classNames={{
+                                value: clsx(styles.designValue, styles.text1),
+                            }}
+                            label="Design type"
+                            value={ship.data.manufacturer}
+                        />
+                        <InlineField
+                            classNames={{
+                                value: clsx(styles.modValue, styles.text1),
+                            }}
+                            label="Mod"
+                            value={ship.data.mod_name}
+                        />
+                        {ship.data.text1 && <p>{ship.data.text1}</p>}
+                        {ship.data.text2 && <p>{ship.data.text2}</p>}
+                    </div>
+                    <div className={styles.sidebar}>
+                        <div className={styles.imageWrapper}>
+                            <img
+                                className={styles.img}
+                                src={imageUrl(ship.data.ship_image_file_path)}
+                            />
+                        </div>
+                        <SectionHeader title="Related entries" />
+                    </div>
                 </div>
             </div>
+            <Builds />
         </div>
     );
 }

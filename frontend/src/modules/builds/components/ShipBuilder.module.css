@@ -8,7 +8,7 @@
         'wings         canvas   overview  list'
         'none          canvas   overview  list'
         'weapon-groups canvas   overview  list'
-        'desc          desc     desc      desc';
+        'form          form     form      form';
     gap: 1rem;
     width: 100%;
     height: 100%;
@@ -44,6 +44,6 @@
     align-items: flex-end;
 }
 
-.desc {
-    grid-area: desc;
+.form {
+    grid-area: form;
 }

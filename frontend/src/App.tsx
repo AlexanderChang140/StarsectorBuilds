@@ -12,7 +12,7 @@ import { WeaponTable } from '@/modules/weapons/pages/WeaponTable.tsx';
 import { Home } from '@/pages/Home.tsx';
 import NotFound from '@/pages/NotFound.tsx';
 
-import { Builds } from './modules/builds/pages/Builds';
+import { Builds } from './modules/builds/components/Builds';
 import { ViewBuild } from './modules/builds/pages/ViewBuild';
 
 const TODO = <div>TODO</div>;

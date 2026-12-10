@@ -19,7 +19,7 @@ import { usePaginatedQuery } from '@/api/hooks/usePaginatedQuery';
 import { ListBox, ListBoxItem } from '@/components/ListBox/ListBox';
 
 import styles from './Builds.module.css';
-import { ShipIcon } from '../components/canvas/ShipIcon';
+import { ShipIcon } from './canvas/ShipIcon';
 import { QUERY_LIMIT } from '../constants/query';
 
 const BUILD_LIMIT = 20;
@@ -126,9 +126,14 @@ export function Builds() {
         return { build, ship, installedWeapons, slotData };
     });
 
+    if (buildsData.length === 0) {
+        return;
+    }
+
     return (
         <div className={styles.builds}>
-            <ListBox aria-label="build-list">
+            <h2>Builds</h2>
+            <ListBox className={styles.listbox} aria-label="build-list">
                 {combinedItems.map(
                     ({ build, ship, installedWeapons, slotData }) => (
                         <ListBoxItem

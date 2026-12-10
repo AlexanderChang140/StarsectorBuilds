@@ -4,19 +4,26 @@ import { clamp } from '@/utils/math';
 
 import { getMaxFluxItems } from '../../ships/utils/flux';
 
-const createInitialBuildState = (init: {
-    modVid: number;
-    shipVid: number;
-}): BuildState => ({
-    ship_version_id: init.shipVid,
-    modVersions: new Set([init.modVid]),
-    title: '',
-    content: '',
-    stats: { vents: 0, capacitors: 0 },
-    weapons: {},
-    wings: {},
-    hullmods: {},
-});
+export type BuildStats = {
+    vents: number;
+    capacitors: number;
+};
+
+export type BuildState = {
+    ship_version_id: number;
+    stats: BuildStats;
+    modVersions: Set<number>;
+    weapons: Record<number, number>;
+    wings: Record<number, number>;
+    hullmods: Record<number, boolean>;
+    title: string;
+    description: string;
+};
+
+export type BuildDraft = BuildState & {
+    title: string;
+    description: string;
+};
 
 interface UseBuildStateProps {
     modVid: number;
@@ -24,157 +31,139 @@ interface UseBuildStateProps {
     shipSize: string;
 }
 
-export type BuildState = {
-    ship_version_id: number;
-    title: string;
-    stats: {
-        vents: number;
-        capacitors: number;
-    };
-    modVersions: Set<number>;
-    weapons: Record<number, number>;
-    wings: Record<number, number>;
-    hullmods: Record<number, boolean>;
-    content?: string | undefined;
-};
-
 export function useBuildState({
     modVid,
     shipVid,
     shipSize = '',
 }: UseBuildStateProps) {
-    const [build, setBuild] = useState<BuildState>(
-        createInitialBuildState({ modVid, shipVid }),
+    const [modVersions, setModVersions] = useState<Set<number>>(
+        () => new Set([modVid]),
     );
+    const [stats, setStats] = useState<BuildStats>({
+        vents: 0,
+        capacitors: 0,
+    });
+    const [weapons, setWeapons] = useState<Record<number, number>>({});
+    const [wings, setWings] = useState<Record<number, number>>({});
+    const [hullmods, setHullmods] = useState<Record<number, boolean>>({});
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
 
-    const updateField = <K extends keyof BuildState>(
-        field: K,
-        value: BuildState[K],
-    ) => {
-        setBuild((prev) => ({ ...prev, [field]: value }));
-    };
+    const maxFluxItems = getMaxFluxItems(shipSize);
 
-    const addModVersion = (modVid: number) => {
-        setBuild((prev) => ({
-            ...prev,
-            modVersions: new Set([...prev.modVersions, modVid]),
-        }));
-    };
-
-    const removeModVersion = (modVid: number) => {
-        setBuild((prev) => {
-            const modVersions = new Set(prev.modVersions);
-            modVersions.delete(modVid);
-            return { ...prev, modVersions };
+    const addModVersion = (id: number) => {
+        setModVersions((prev) => {
+            if (prev.has(id)) return prev;
+            const next = new Set(prev);
+            next.add(id);
+            return next;
         });
     };
 
-    const setTitle = (title: string) => {
-        setBuild((prev) => ({ ...prev, title }));
-    };
-
-    const setContent = (content: string) => {
-        setBuild((prev) => ({ ...prev, content }));
+    const removeModVersion = (id: number) => {
+        setModVersions((prev) => {
+            if (!prev.has(id)) return prev;
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+        });
     };
 
     const setVents = (f: (prevVents: number) => number) => {
-        const maxVents = getMaxFluxItems(shipSize);
-        setBuild((prev) => ({
+        setStats((prev) => ({
             ...prev,
-            stats: {
-                ...prev.stats,
-                vents: clamp(f(prev.stats.vents), 0, maxVents),
-            },
+            vents: clamp(f(prev.vents), 0, maxFluxItems),
         }));
     };
 
     const setCapacitors = (f: (prevCapacitors: number) => number) => {
-        const maxCapacitors = getMaxFluxItems(shipSize);
-        setBuild((prev) => ({
+        setStats((prev) => ({
             ...prev,
-            stats: {
-                ...prev.stats,
-                capacitors: clamp(f(prev.stats.capacitors), 0, maxCapacitors),
-            },
+            capacitors: clamp(f(prev.capacitors), 0, maxFluxItems),
         }));
     };
 
     const addWeapon = (slotId: number, weaponVid: number) => {
-        setBuild((prev) => ({
-            ...prev,
-            weapons: { ...prev.weapons, [slotId]: weaponVid },
-        }));
+        setWeapons((prev) => ({ ...prev, [slotId]: weaponVid }));
     };
 
     const removeWeapon = (slotId: number) => {
-        setBuild((prev) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { [slotId]: _, ...weapons } = prev.weapons;
-            return { ...prev, weapons };
+        setWeapons((prev) => {
+            if (!(slotId in prev)) return prev;
+            const next = { ...prev };
+            delete next[slotId];
+            return next;
         });
     };
 
     const addWing = (slotId: number, wingVid: number) => {
-        setBuild((prev) => ({
-            ...prev,
-            wings: { ...prev.wings, [slotId]: wingVid },
-        }));
+        setWings((prev) => ({ ...prev, [slotId]: wingVid }));
     };
 
     const removeWing = (shipWeaponSlotId: number) => {
-        setBuild((prev) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { [shipWeaponSlotId]: _, ...wings } = prev.wings;
-            return { ...prev, wings };
+        setWings((prev) => {
+            if (!(shipWeaponSlotId in prev)) return prev;
+            const next = { ...prev };
+            delete next[shipWeaponSlotId];
+            return next;
         });
     };
 
     const addHullmod = (hullmodVid: number) => {
-        setBuild((prev) => ({
-            ...prev,
-            hullmods: { ...prev.hullmods, [hullmodVid]: false },
-        }));
+        setHullmods((prev) => ({ ...prev, [hullmodVid]: false }));
     };
 
     const removeHullmod = (hullmodVid: number) => {
-        setBuild((prev) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { [hullmodVid]: _, ...hullmods } = prev.hullmods;
-            return { ...prev, hullmods: hullmods };
+        setHullmods((prev) => {
+            if (!(hullmodVid in prev)) return prev;
+            const next = { ...prev };
+            delete next[hullmodVid];
+            return next;
         });
     };
 
     const toggleBuiltInHullmod = (hullmodVid: number) => {
-        setBuild((prev) => {
-            if (!(hullmodVid in prev.hullmods)) {
-                return prev;
-            }
-
+        setHullmods((prev) => {
+            if (!(hullmodVid in prev)) return prev;
             return {
                 ...prev,
-                hullmods: {
-                    ...prev.hullmods,
-                    [hullmodVid]: !prev.hullmods[hullmodVid],
-                },
+                [hullmodVid]: !prev[hullmodVid],
             };
         });
     };
 
+    const build: BuildState = {
+        ship_version_id: shipVid,
+        stats,
+        modVersions,
+        weapons,
+        wings,
+        hullmods,
+        title,
+        description,
+    };
+
     return {
         build,
-        updateField,
+        modVersions,
         addModVersion,
         removeModVersion,
-        setTitle,
-        setContent,
+        stats,
         setVents,
         setCapacitors,
+        weapons,
         addWeapon,
         removeWeapon,
+        wings,
         addWing,
         removeWing,
+        hullmods,
         addHullmod,
         removeHullmod,
         toggleBuiltInHullmod,
+        title,
+        setTitle,
+        description,
+        setDescription,
     };
 }

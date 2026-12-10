@@ -1,7 +1,22 @@
+.page-codex {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 .codex {
     padding: 1rem;
     background-color: var(--color-charcoal);
     border: 1px solid white;
+}
+
+.title {
+    display: flex;
+    justify-content: space-between;
+}
+
+.display-name {
+    font-size: large;
 }
 
 .display {

@@ -1,0 +1,27 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.title {
+    display: flex;
+    flex-direction: column;
+}
+
+.title input {
+    width: 20rem;
+}
+
+.description {
+    display: flex;
+    flex-direction: column;
+}
+
+.description textarea {
+    width: 50rem;
+}
+
+.save {
+    width: 5rem;
+}
